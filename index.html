@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Word Blasters">
 <meta name="claude:search" content="An arcade shooting game that practises early phonics reading. A voice says a word and the child blasts the flying robot that carries it, then reads words aloud to beat the boss. Bright cartoon shapes, five hero characters, waves, movement breaks and a report for the grown-up.">
 <!--
-WORD BLASTERS, prototype v0.3.2
+WORD BLASTERS, prototype v0.4
 Word lettering: "Phonic Dots Underline", copyright 2017 Jay Dermody, Apache License 2.0
 (https://github.com/alpharigel/phonics-font), derived from Open Sans, Apache License 2.0.
 Changed here: cut down to basic letters and packed inside this file.
@@ -58,6 +58,7 @@ p{margin:0 0 12px}
 #cue{position:absolute;right:102px;bottom:20px;background:var(--paper);border:4px solid var(--ink);border-radius:16px;padding:4px 20px 8px;font:400 44px/1.15 Arial,Helvetica,sans-serif;letter-spacing:.02em;display:none}
 #cue b{font-weight:900}
 #boss{position:absolute;left:0;right:0;bottom:14px;display:none;justify-content:center;flex-wrap:wrap;padding:0 100px}
+#boss.sides{align-items:flex-end}#boss.sides #mic{margin-right:auto;min-height:60px;padding:6px 18px}
 #boss button{font-size:19px;margin:6px}#read{background:#6fe07a}
 .mic{background:var(--hot);color:#fff;border-radius:40px;display:inline-flex;align-items:center;min-height:76px;padding:8px 26px;font-size:22px}
 .mic svg{margin-right:12px}
@@ -71,7 +72,7 @@ th{text-align:left;font-size:14px}td,th{border-top:2px solid #ddd6ea;padding:6px
 td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
 .row{display:flex;flex-wrap:wrap;margin:8px -6px 0}.row button{margin:6px}
 #paused,#soon,#end,#lost,#check{background:rgba(28,20,51,.55)}
-@media(max-width:600px){#cue{right:14px;bottom:100px;font-size:36px}#boss{padding:0 10px;bottom:100px}th,td{font-size:14px}}
+@media(max-width:600px){#cue{right:14px;bottom:100px;font-size:36px}#boss{padding:0 10px;bottom:100px}#boss.sides #mic{margin-right:6px}th,td{font-size:14px}}
 </style>
 </head>
 <body>
@@ -86,7 +87,7 @@ td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
 
 <div class="screen on" id="menu"><div>
   <h1>Word Blasters</h1>
-  <p class="lead">Listen. Find it. Blast it!</p> <small style="color:#fff">v0.3.2</small>
+  <p class="lead">Listen. Find it. Blast it!</p> <small style="color:#fff">v0.4</small>
   <div class="levels" id="levels"></div>
   <div class="card set" id="settings"></div>
 </div></div>
@@ -96,7 +97,7 @@ td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
   <p>Tap the microphone and say <span style="font:400 40px/1.5 Phonic;vertical-align:middle" id="saythis">SHip</span></p>
   <p><button id="mictest" class="mic"><span>Tap and talk</span></button></p>
   <p id="heard" role="status"></p>
-  <p style="font-weight:600;font-size:15px">For the grown-up: say yes if you are asked to allow the microphone. It listens only after a tap, for a few seconds. Your browser or Claude turns the speech into text, which may happen online. The game keeps no recording.</p>
+  <p style="font-weight:600;font-size:15px">For the grown-up: say yes if you are asked to allow the microphone. In the Lord Jumble fight it keeps listening by itself, with no button, until the fight ends. Then it stops. Your browser or Claude turns the speech into text, which may happen online. The game keeps no recording.</p>
   <div class="row"><button id="micgo" style="background:var(--sun)" hidden>Start the mission</button><button id="micskip">Play without the microphone</button></div></div></div>
 
 <div class="screen" id="soon"><div class="card" style="max-width:560px">
@@ -120,7 +121,7 @@ td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
 <script>
 // written for any browser: if the game cannot start, say why on the screen
 function oops(m){var d=document.getElementById('oops'),v=/OS (\d+[_\d]*)/.exec(navigator.userAgent);if(!d||d.style.display==='block')return;d.style.display='block';
- d.textContent='The game could not start. Please send this line: v0.3.2 | '+(v?'iOS '+v[1].replace(/_/g,'.'):navigator.userAgent)+' | '+m}
+ d.textContent='The game could not start. Please send this line: v0.4 | '+(v?'iOS '+v[1].replace(/_/g,'.'):navigator.userAgent)+' | '+m}
 window.onerror=function(m,u,l,c){if(!window.__started)oops(m+' | '+l+':'+c)};
 setTimeout(function(){if(!window.__started)oops('no start')},6000);
 </script>
@@ -254,12 +255,12 @@ var __values = (this && this.__values) || function(o) {
     }
     var LEVELS = [
         { id: 'sample', name: 'Sample mission', note: '11 words, 5 heroes, 1 boss',
-            waves: [{ hero: 'gearo', items: ['bake', 'back', 'book'] }, { hero: 'brix', items: ['eat', 'ate', 'set'] },
-                { hero: 'loop', items: ['ship', 'sheep', 'chat'] }, { hero: 'mudge', items: ['pool', 'door', 'book'] },
-                { hero: 'dash', mix: true }],
+            waves: [{ items: ['bake', 'back', 'book'] }, { items: ['eat', 'ate', 'set'] },
+                { items: ['ship', 'sheep', 'chat'] }, { items: ['pool', 'door', 'book'] },
+                { mix: true }],
             boss: ['set', 'ship', 'eat', 'bake', 'chat', 'back', 'sheep', 'pool'] },
         { id: 'sounds', name: 'Sound blast', note: 'Single sounds. A grown-up says them.', grownup: true,
-            waves: [{ hero: 'loop', items: ['s_ee', 's_e', 's_sh'] }, { hero: 'gearo', items: ['s_ay', 's_a', 's_ch'] }, { hero: 'dash', mix: true }],
+            waves: [{ items: ['s_ee', 's_e', 's_sh'] }, { items: ['s_ay', 's_a', 's_ch'] }, { mix: true }],
             boss: ['s_sh', 's_ee', 's_a', 's_ch', 's_e', 's_ay'] },
         { id: 'ing', name: 'The "ing" lesson', note: 'Coming later. Needs your word list.', placeholder: true, waves: [], boss: [] }
     ];
@@ -267,12 +268,13 @@ var __values = (this && this.__values) || function(o) {
     var SPEED = { calm: .6, normal: 1, fast: 1.5 };
     var LIVES = 5, ROCKET = { first: 1.8, every: 3.2, flight: 3.6, bossEvery: 6 }; // seconds at normal speed
     var HEROES = {
-        gearo: { name: 'Gearo', shot: 'bolt', c: '#ff8a1f', world: 0, line: 'Gearo! Roll out the big blaster!' },
-        brix: { name: 'Brix', shot: 'brick', c: '#37b24d', world: 1, line: 'Brix! Throw the bricks!' },
-        loop: { name: 'Loop', shot: 'web', c: '#ffffff', world: 2, line: 'Loop! Swing in and web them!' },
-        mudge: { name: 'Mudge', shot: 'mud', c: '#7a4a26', world: 3, line: 'Mudge! Splat them with mud!' },
-        dash: { name: 'Dash', shot: 'ball', c: '#c8f135', world: 4, line: 'Dash! Fetch! All the words are back!' }
+        gearo: { name: 'Gearo', shot: 'fire', c: '#ff8a1f', line: 'Gearo! Truck power! Fire!' },
+        brix: { name: 'Brix', shot: 'blade', c: '#37b24d', line: 'Brix! Laser sword!' },
+        loop: { name: 'Loop', shot: 'web', c: '#ffffff', line: 'Loop! Swing in and web them!' },
+        mudge: { name: 'Mudge', shot: 'poo', c: '#7a4a26', line: 'Mudge! Bottoms up! Stinky bombs away!' },
+        dash: { name: 'Dash', shot: 'arrow', c: '#ffd23f', line: 'Dash! Ready the bow and arrow!' }
     };
+    var NAMES = Object.keys(HEROES), FLIGHT = { fire: .24, blade: .24, web: .17, poo: .38, arrow: .17 };
     var MOVES = [['Jump!', 'Jump five times to charge the blaster!'], ['Stomp!', 'Stomp like a giant robot!'],
         ['Star jump!', 'Five star jumps! Go!'], ['Spin and punch!', 'Punch the sky five times!']];
     var WORLDS = [
@@ -341,7 +343,7 @@ var __values = (this && this.__values) || function(o) {
     catch (e) { } drawSettings(); };
     /* voice */
     var syn = window.speechSynthesis;
-    var voice = null, utter = null, talkUntil = 0;
+    var voice = null, utter = null, talkUntil = 0, talkEnd = 0;
     function pickVoice() { var v = syn ? syn.getVoices() : []; var f = function (l) { return v.find(function (x) { return x.lang.replace('_', '-').startsWith(l); }); }; voice = f('en-AU') || f('en-GB') || f('en') || null; }
     function checkVoice() { pickVoice(); var w = $('warn'); if (w)
         w.hidden = !!voice || cfg.voice === 'grownup'; }
@@ -352,6 +354,8 @@ var __values = (this && this.__values) || function(o) {
         var len = .5 + text.length * .068;
         if (!syn || quiet())
             return .3;
+        if (mic.on && run)
+            micCancel();
         syn.cancel();
         utter = new SpeechSynthesisUtterance(text);
         if (voice)
@@ -361,10 +365,15 @@ var __values = (this && this.__values) || function(o) {
         utter.pitch = 1.1;
         syn.speak(utter);
         talkUntil = performance.now() + len * 1000;
+        talkEnd = clock + len + .2;
+        var u = utter;
+        u.onend = function () { if (u === utter)
+            talkEnd = Math.min(talkEnd, clock + .25); };
         return len;
     }
+    var talking = function () { return clock < talkEnd || !!syn && syn.speaking && clock < talkEnd + 3; };
     /* microphone: two ways to turn speech into text. "dictation" exists on a claude.ai page, the other is the browser's own */
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = { on: false, ready: false, dict: null, settled: true, job: null, dead: false };
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, mic = { on: false, ready: false, dict: null, settled: true, job: null, auto: true };
     if (window.claude && window.claude.use) {
         mic.settled = false;
         setTimeout(function () { return mic.settled = true; }, 8000);
@@ -381,7 +390,8 @@ var __values = (this && this.__values) || function(o) {
     }
     var FATAL = /not.?(allowed|granted)|service|audio-capture|network|unavailable|language/;
     // must be called straight from a tap. want(texts) returns true to stop early. done({top,alts,error})
-    function listen(want, done) {
+    function listen(want, done, sec) {
+        if (sec === void 0) { sec = 6.5; }
         if (mic.job)
             return;
         if (syn)
@@ -419,7 +429,7 @@ var __values = (this && this.__values) || function(o) {
                 j.t = setTimeout(function () { return j.end(''); }, 900);
             }
         };
-        j.t = setTimeout(function () { halt(); setTimeout(function () { return j.end(''); }, 700); }, 6500);
+        j.t = setTimeout(function () { halt(); setTimeout(function () { return j.end(''); }, 700); }, sec * 1000);
         if (j.dict) {
             try {
                 mic.dict.start().then(function () { return j.live = true; }, function (e) { return j.end(String(e && e.code || e)); });
@@ -457,7 +467,7 @@ var __values = (this && this.__values) || function(o) {
                 var id = _c.value;
                 var b = $(id);
                 b.classList.toggle('on', mic.on);
-                b.querySelector('span').textContent = mic.on ? 'I am listening...' : id === 'mic' ? 'Tap and read it!' : 'Tap and talk';
+                b.querySelector('span').textContent = mic.on ? (id === 'mic' ? 'Listening! Read it!' : 'I am listening...') : id === 'mic' ? (mic.auto ? 'Wait...' : 'Tap and read it!') : 'Tap and talk';
             }
         }
         catch (e_2_1) { e_2 = { error: e_2_1 }; }
@@ -541,8 +551,9 @@ var __values = (this && this.__values) || function(o) {
         s.stop(n + t);
     }
     var sfx = {
-        bolt: function () { return tone(900, 160, .16, 'sawtooth', .16); }, brick: function () { noise(.08, 900, .3); tone(220, 120, .1, 'square', .12); },
-        web: function () { return noise(.18, 5000, .22, 0, null, 'highpass'); }, mud: function () { return tone(300, 70, .18, 'sine', .35); }, ball: function () { return tone(240, 620, .14, 'triangle', .3); },
+        fire: function () { noise(.5, 2600, .5); noise(.4, 500, .4); }, blade: function () { tone(180, 720, .16, 'sawtooth', .13); tone(724, 190, .2, 'sawtooth', .1, .14); }, slice: function () { noise(.14, 7000, .4, 0, null, 'highpass'); tone(1500, 300, .16, 'sawtooth', .12); }, arrow: function () { tone(420, 120, .09, 'triangle', .4); noise(.14, 6000, .16, .03, null, 'highpass'); },
+        poo: function () { return [120, 95, 130, 80, 105].forEach(function (f, i) { return tone(f, f * .7, .09, 'sawtooth', .24, i * .055); }); }, splat: function () { noise(.16, 700, .6); tone(200, 60, .14, 'sine', .4); }, stall: function () { return [300, 240, 190, 140, 90].forEach(function (f, i) { return tone(f, f * .8, .12, 'square', .09, i * .13); }); }, truck: function () { tone(60, 190, .6, 'sawtooth', .16); tone(520, 520, .1, 'square', .1, .3); tone(520, 520, .16, 'square', .1, .45); },
+        web: function () { return noise(.18, 5000, .22, 0, null, 'highpass'); },
         boom: function () { noise(.5, 1800, .55); tone(150, 35, .4, 'sine', .5); }, pop: function () { noise(.12, 3000, .25); tone(500, 900, .08, 'triangle', .2); },
         clang: function () { tone(620, 600, .25, 'triangle', .25); tone(930, 900, .2, 'square', .05); },
         win: function () { return [523, 659, 784, 1047].forEach(function (f, i) { return tone(f, f, .22, 'square', .12, i * .1); }); },
@@ -578,9 +589,10 @@ var __values = (this && this.__values) || function(o) {
     var until = function (fn) { return new Promise(function (ok, no) { return waits.push({ fn: fn, ok: ok, no: no }); }); };
     var wait = function (s) { var t = clock + s; return until(function () { return clock >= t; }); };
     /* ===================== WORLD STATE ===================== */
+    var wrecks = [], smoke = [], flame = null, act = 0, healT = 0, drive = null, picking = null;
     var rockets = [], nextRocket = 1e9, hurt = 0, cracks = null;
     var drones = [], shots = [], bits = [], rocks = [], plate = null, banner = null, boss = null, shake = 0, flash = 0, aim = { x: 480, y: 200 }, hero = 'gearo', heroX = 0, heroIn = 1, recoil = 0, morph = 1, hop = 0, world = 0, party = false, target = null, onTap = null, power = 1, scroll = 0, squad = false;
-    function clearStage() { micCancel(); rockets = []; nextRocket = 1e9; cracks = null; drones = []; shots = []; rocks = []; plate = null; banner = null; boss = null; target = null; onTap = null; listening = false; party = false; squad = false; }
+    function clearStage() { micCancel(); wrecks = []; flame = null; drive = null; picking = null; rockets = []; nextRocket = 1e9; cracks = null; drones = []; shots = []; rocks = []; plate = null; banner = null; boss = null; target = null; onTap = null; listening = false; party = false; squad = false; }
     var shout = function (text, sec, sub) {
         if (sec === void 0) { sec = 1.4; }
         if (sub === void 0) { sub = ''; }
@@ -597,13 +609,39 @@ var __values = (this && this.__values) || function(o) {
             bits.splice(0, bits.length - 420);
     }
     var GX = 62, GY = 112, armA = function () { return Math.atan2(aim.y - (H - GY), aim.x - heroX - GX); };
-    var muzzle = function () { var a = armA(); return { x: heroX + GX + Math.cos(a) * 74, y: H - GY + Math.sin(a) * 74 }; };
+    var muzzle = function () { if (hero === 'mudge')
+        return { x: heroX, y: H - 78 }; var a = armA(); return { x: heroX + GX + Math.cos(a) * 74, y: H - GY + Math.sin(a) * 74 }; };
     function fire(x, y, hit, follow) {
         aim = { x: x, y: y };
         recoil = 1;
-        var m = muzzle();
-        sfx[HEROES[hero].shot]();
-        shots.push({ x0: m.x, y0: m.y, x: x, y: y, t: 0, d: .17, hit: hit, follow: follow, kind: HEROES[hero].shot, p: power, a: rnd(0, 6) });
+        act = 1;
+        var m = muzzle(), k = HEROES[hero].shot;
+        sfx[k]();
+        if (k === 'fire')
+            flame = { t: 0, x: x, y: y, follow: follow };
+        shots.push({ x0: m.x, y0: m.y, x: x, y: y, t: 0, d: FLIGHT[k], hit: hit, follow: follow, kind: k, p: power, a: rnd(0, 6) });
+    }
+    var damage = function () { return run && cfg.shoot === 'on' ? clamp(LIVES - run.lives, 0, 4) : 0; };
+    // a loose piece that tumbles to the ground. draw() paints it around 0,0
+    var wreck = function (x, y, vx, vy, va, draw, c) { return wrecks.push({ x: x, y: y, vx: vx, vy: vy, a: 0, va: va, draw: draw, c: c, t: 0 }); };
+    function half(side, paint) { return function () { g.save(); g.rotate(-.35); g.beginPath(); g.rect(-260, side < 0 ? -260 : 0, 520, 260); g.clip(); g.rotate(.35); paint(); g.restore(); g.save(); g.rotate(-.35); g.fillStyle = '#ff5a4d'; g.fillRect(-70, side < 0 ? -5 : 0, 140, 5); g.restore(); }; }
+    function sliceUp(x, y, paint, c) {
+        var e_3, _a;
+        sfx.slice();
+        try {
+            for (var _b = __values([-1, 1]), _c = _b.next(); !_c.done; _c = _b.next()) {
+                var k = _c.value;
+                wreck(x, y, k * 120, k < 0 ? -260 : -60, k * 2.2, half(k, paint), c);
+            }
+        }
+        catch (e_3_1) { e_3 = { error: e_3_1 }; }
+        finally {
+            try {
+                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
+            }
+            finally { if (e_3) throw e_3.error; }
+        }
+        burst(x, y, '#ff5a4d', 14, .7);
     }
     function spawn(ids, pattern) {
         var n = ids.length, cs = shuffle(['#ff4d3d', '#19b5c9', '#9b5de5', '#37b24d', '#ff8a1f']);
@@ -624,7 +662,7 @@ var __values = (this && this.__values) || function(o) {
         return; sfx.launch(); rockets.push({ x0: x, y0: y, x: x, y: y, t: 0, d: ROCKET.flight / SPEED[cfg.speed] * (quick ? .85 : 1), bend: rnd(-120, 120), a: Math.PI / 2 }); }
     function popRockets() { rockets.forEach(function (r) { return burst(r.x, r.y, '#ff8a1f', 12, .7); }); rockets = []; nextRocket = 1e9; }
     function tapRocket(x, y) {
-        var e_3, _a;
+        var e_4, _a;
         var b = null, bd = 72;
         try {
             for (var rockets_1 = __values(rockets), rockets_1_1 = rockets_1.next(); !rockets_1_1.done; rockets_1_1 = rockets_1.next()) {
@@ -636,26 +674,55 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_3_1) { e_3 = { error: e_3_1 }; }
+        catch (e_4_1) { e_4 = { error: e_4_1 }; }
         finally {
             try {
                 if (rockets_1_1 && !rockets_1_1.done && (_a = rockets_1.return)) _a.call(rockets_1);
             }
-            finally { if (e_3) throw e_3.error; }
+            finally { if (e_4) throw e_4.error; }
         }
         if (!b)
             return false;
         b.aimed = true;
-        fire(b.x, b.y, function () { if (!rockets.includes(b))
-            return; rockets = rockets.filter(function (r) { return r !== b; }); burst(b.x, b.y, '#ff8a1f', 22, .9); sfx.pop(); shake = Math.max(shake, .4); }, b);
+        fire(b.x, b.y, function () {
+            if (!rockets.includes(b))
+                return;
+            rockets = rockets.filter(function (r) { return r !== b; });
+            shake = Math.max(shake, .4);
+            var art = function () { return rocketArt({ x: 0, y: 0, a: b.a }); }, h = hero;
+            if (h === 'brix')
+                sliceUp(b.x, b.y, art, '#ff4d3d');
+            else if (h === 'loop' || h === 'mudge') {
+                wreck(b.x, b.y, rnd(-60, 60), -80, 4, function () { art(); h === 'loop' ? netArt(34, 34) : pooArt(0, -8, .9); }, '#ff4d3d');
+                sfx[h === 'loop' ? 'web' : 'splat']();
+            }
+            else {
+                burst(b.x, b.y, '#ff8a1f', 22, .9);
+                sfx.pop();
+            }
+        }, b);
         return true;
     }
-    function hitHero() { if (hurt > 0 || run.over)
-        return; run.lives--; hurt = 1.2; shake = 1; sfx.hurt(); burst(heroX, H - 110, '#ff4d3d', 26, .9); }
+    function hitHero() {
+        if (hurt > 0 || run.over)
+            return;
+        run.lives--;
+        hurt = 1.2;
+        shake = 1.2;
+        sfx.hurt();
+        burst(heroX, H - 110, '#ff4d3d', 26, .9);
+        if (damage() === 2 && (hero === 'gearo' || hero === 'brix')) {
+            var h_1 = hero;
+            wreck(heroX - 50, H - 110, -230, -420, 7, function () { return armArt(h_1); }, HEROES[h_1].c);
+        }
+    }
     function heal() { if (cfg.shoot === 'on' && run.lives < LIVES) {
         run.lives++;
+        healT = 1;
         sfx.heart();
     } }
+    function driveOff() { if (hero !== 'gearo' || drive)
+        return; drive = { t: 0, d: 1.5 }; sfx.truck(); }
     function lose() { run.over = true; var w = waits; waits = []; w.forEach(function (x) { return x.no(LOSE); }); }
     /* ===================== MISSION SCRIPT ===================== */
     var stat = function (id) { return run.stats[id] || (run.stats[id] = { seen: 0, first: 0, mixed: {}, read: null }); };
@@ -676,10 +743,9 @@ var __values = (this && this.__values) || function(o) {
         return; say((run.asked++ % 3 ? 'Blast. ' : 'Find and blast. ') + ITEMS[target].say + '.'); }
     function ask(id, pool, count, pattern) {
         return __awaiter(this, void 0, void 0, function () {
-            var others, s, miss, state, last, nags, hit, drones_1, drones_1_1, d;
-            var e_4, _a;
-            return __generator(this, function (_b) {
-                switch (_b.label) {
+            var others, s, miss, state, last, nags, hit;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
                     case 0:
                         others = shuffle(pool.filter(function (x) { return x !== id; })).slice(0, count - 1);
                         spawn(shuffle(__spreadArray([id], __read(others), false)), pattern);
@@ -690,7 +756,7 @@ var __values = (this && this.__values) || function(o) {
                         listening = true;
                         return [4 /*yield*/, wait(.55)];
                     case 1:
-                        _b.sent();
+                        _a.sent();
                         prompt();
                         last = clock;
                         armRockets(ROCKET.first);
@@ -700,8 +766,8 @@ var __values = (this && this.__values) || function(o) {
                                 return;
                             var best = null, bd = 1e9;
                             try {
-                                for (var drones_2 = __values(drones), drones_2_1 = drones_2.next(); !drones_2_1.done; drones_2_1 = drones_2.next()) {
-                                    var d = drones_2_1.value;
+                                for (var drones_1 = __values(drones), drones_1_1 = drones_1.next(); !drones_1_1.done; drones_1_1 = drones_1.next()) {
+                                    var d = drones_1_1.value;
                                     var dx = Math.abs(x - d.x), dy = Math.abs(y - d.y + 10);
                                     if (dx < d.w / 2 + 34 && dy < 100 && dx + dy < bd) {
                                         bd = dx + dy;
@@ -712,7 +778,7 @@ var __values = (this && this.__values) || function(o) {
                             catch (e_5_1) { e_5 = { error: e_5_1 }; }
                             finally {
                                 try {
-                                    if (drones_2_1 && !drones_2_1.done && (_a = drones_2.return)) _a.call(drones_2);
+                                    if (drones_1_1 && !drones_1_1.done && (_a = drones_1.return)) _a.call(drones_1);
                                 }
                                 finally { if (e_5) throw e_5.error; }
                             }
@@ -751,7 +817,7 @@ var __values = (this && this.__values) || function(o) {
                                     drones.forEach(function (d) { return d.glow = d.id === id; });
                             } return state === 'won'; })];
                     case 2:
-                        _b.sent();
+                        _a.sent();
                         onTap = null;
                         listening = false;
                         nextRocket = 1e9;
@@ -764,43 +830,120 @@ var __values = (this && this.__values) || function(o) {
                         power = 1 + Math.min(run.streak, 5) * .28;
                         popRockets();
                         target = null;
-                        if (!(hero === 'loop')) return [3 /*break*/, 4];
-                        return [4 /*yield*/, webSmash(hit)];
+                        drones.forEach(function (o) { return o.leave = o !== hit; });
+                        return [4 /*yield*/, FINISH[hero](hit)];
                     case 3:
-                        _b.sent();
-                        return [3 /*break*/, 5];
-                    case 4:
-                        try {
-                            for (drones_1 = __values(drones), drones_1_1 = drones_1.next(); !drones_1_1.done; drones_1_1 = drones_1.next()) {
-                                d = drones_1_1.value;
-                                burst(d.x, d.y, d.c, d === hit ? 46 : 16, d === hit ? 1.25 : .7);
-                            }
-                        }
-                        catch (e_4_1) { e_4 = { error: e_4_1 }; }
-                        finally {
-                            try {
-                                if (drones_1_1 && !drones_1_1.done && (_a = drones_1.return)) _a.call(drones_1);
-                            }
-                            finally { if (e_4) throw e_4.error; }
-                        }
-                        _b.label = 5;
-                    case 5:
+                        _a.sent();
                         plate = { id: id, x: hit.x, y: hit.y, big: .8, t: 0, fly: true };
                         drones = [];
                         sfx.boom();
                         shake = Math.max(shake, 1);
                         flash = .5;
+                        heal();
+                        driveOff();
                         say(ITEMS[id].say);
                         if (run.streak > 0 && run.streak % 5 === 0) {
                             shout('Super blast!', 1);
                             sfx.win();
                         }
                         return [4 /*yield*/, wait(.95)];
-                    case 6:
-                        _b.sent();
+                    case 4:
+                        _a.sent();
                         plate = null;
                         run.done++;
                         return [2 /*return*/, !miss];
+                }
+            });
+        });
+    }
+    var crash = function (d) { var gy = H - 80; sfx.boom(); tone(70, 25, .6, 'sine', .7); shake = 1.4; cracks = { x: d.x, y: H - 46, t: 0 }; burst(d.x, gy, d.c, 50, 1.2); burst(d.x, H - 60, '#d9c7b0', 26, 1); };
+    function burnUp(d) {
+        return __awaiter(this, void 0, void 0, function () {
+            var x0, y0, t, n;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        d.caught = 'burn';
+                        d.shield = 0;
+                        x0 = d.x, y0 = d.y, t = clock;
+                        d.burn = .01;
+                        n = t;
+                        return [4 /*yield*/, until(function () { var k = Math.min(1, (clock - t) / .75); d.burn = k; d.x = x0 + Math.sin(k * 50) * 7 * k; d.y = y0 + k * k * 70; d.tilt = Math.sin(k * 18) * .16; if (clock > n) {
+                                n = clock + .07;
+                                puff(d.x + rnd(-50, 50), d.y - 60, rnd(14, 24), '#4a4458');
+                            } return k >= 1; })];
+                    case 1:
+                        _a.sent();
+                        burst(d.x, d.y, '#ff8a1f', 50, 1.3);
+                        burst(d.x, d.y, '#3a3355', 20, .9);
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function swordCut(d) {
+        return __awaiter(this, void 0, void 0, function () {
+            var e;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        d.caught = 'cut';
+                        e = Object.assign({}, d, { x: 0, y: 0, tilt: 0, shield: 0, caught: null, glow: false });
+                        sliceUp(d.x, d.y, function () { return droneArt(e); }, d.c);
+                        drones = drones.filter(function (o) { return o !== d; });
+                        shake = .8;
+                        return [4 /*yield*/, wait(.55)];
+                    case 1:
+                        _a.sent();
+                        sfx.boom();
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function pooCrash(d) {
+        return __awaiter(this, void 0, void 0, function () {
+            var x0, y0, t, side;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        d.caught = 'poo';
+                        d.shield = 0;
+                        sfx.splat();
+                        burst(d.x, d.y - 90, '#7a4a26', 16, .6);
+                        x0 = d.x, y0 = d.y;
+                        t = clock;
+                        return [4 /*yield*/, until(function () { var k = (clock - t) / .45; d.x = x0 + Math.sin(k * 26) * 6; d.tilt = Math.sin(k * 20) * .1; return k >= 1; })];
+                    case 1:
+                        _a.sent();
+                        sfx.stall();
+                        t = clock;
+                        side = x0 < W / 2 ? 1 : -1;
+                        return [4 /*yield*/, until(function () { var k = Math.min(1, (clock - t) / .75); d.x = x0 + side * 60 * k; d.y = lerp(y0, H - 80, k * k); d.tilt = side * k * k * 7; return k >= 1; })];
+                    case 2:
+                        _a.sent();
+                        crash(d);
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    function arrowSpin(d) {
+        return __awaiter(this, void 0, void 0, function () {
+            var x0, y0, t, side;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        d.caught = 'arrow';
+                        d.shield = 0;
+                        tone(300, 1100, .7, 'triangle', .18);
+                        x0 = d.x, y0 = d.y, t = clock, side = x0 < W / 2 ? 1 : -1;
+                        return [4 /*yield*/, until(function () { var k = Math.min(1, (clock - t) / .8), a = k * TAU * 1.5; d.x = x0 + side * Math.sin(a) * 130 * k; d.y = clamp(y0 - Math.sin(a / 2) * 90 * k, 90, H * .6); d.tilt = side * k * k * 14; return k >= 1; })];
+                    case 1:
+                        _a.sent();
+                        burst(d.x, d.y, d.c, 50, 1.3);
+                        burst(d.x, d.y, '#fff', 16, 1);
+                        return [2 /*return*/];
                 }
             });
         });
@@ -811,9 +954,8 @@ var __values = (this && this.__values) || function(o) {
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
-                        d.caught = true;
+                        d.caught = 'web';
                         d.shield = 0;
-                        drones.forEach(function (o) { return o.leave = o !== d; });
                         burst(d.x, d.y, '#fff', 16, .6);
                         sfx.web();
                         x0 = d.x, y0 = d.y;
@@ -835,6 +977,42 @@ var __values = (this && this.__values) || function(o) {
                         burst(gx, gy, d.c, 50, 1.2);
                         burst(gx, H - 60, '#d9c7b0', 30, 1);
                         burst(gx, gy, '#fff', 14, 1);
+                        return [2 /*return*/];
+                }
+            });
+        });
+    }
+    var FINISH = { gearo: burnUp, brix: swordCut, loop: webSmash, mudge: pooCrash, dash: arrowSpin };
+    var puff = function (x, y, r, c) { smoke.push({ x: x, y: y, r: r, c: c, t: 0, vx: rnd(-22, 22) }); if (smoke.length > 70)
+        smoke.shift(); };
+    function choose() {
+        return __awaiter(this, void 0, void 0, function () {
+            var got, t;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        got = -1;
+                        drones = [];
+                        picking = { i: -1, t: clock };
+                        shout('Pick your hero!', 2.2);
+                        say('Pick your hero!');
+                        t = clock;
+                        onTap = function (x, y) { if (got < 0 && clock - t > .35)
+                            got = clamp(x / (W / 5) | 0, 0, 4); };
+                        return [4 /*yield*/, until(function () { return got >= 0 || clock - t > 10; })];
+                    case 1:
+                        _a.sent();
+                        onTap = null;
+                        if (got < 0)
+                            got = NAMES.indexOf(hero);
+                        picking.i = got;
+                        hero = NAMES[got];
+                        sfx.win();
+                        banner = null;
+                        return [4 /*yield*/, wait(.6)];
+                    case 2:
+                        _a.sent();
+                        picking = null;
                         return [2 /*return*/];
                 }
             });
@@ -945,6 +1123,11 @@ var __values = (this && this.__values) || function(o) {
                                     b.dead = true;
                                     heal();
                                 }
+                                else if (hero === 'brix') {
+                                    b.dead = true;
+                                    shake = Math.max(shake, .35);
+                                    sliceUp(b.x, b.y, function () { return rockArt(b); }, b.c);
+                                }
                                 else if (hero === 'loop' && !b.web) {
                                     b.web = true;
                                     b.vx = 0;
@@ -1019,28 +1202,30 @@ var __values = (this && this.__values) || function(o) {
             });
         });
     }
-    function enter(h) {
+    function enter(i) {
         return __awaiter(this, void 0, void 0, function () {
-            var o, t;
+            var h, o, t;
             return __generator(this, function (_a) {
                 switch (_a.label) {
-                    case 0:
-                        hero = h;
-                        o = HEROES[h];
-                        world = o.world;
+                    case 0: return [4 /*yield*/, choose()];
+                    case 1:
+                        _a.sent();
+                        h = hero, o = HEROES[h];
+                        world = i % 5;
                         heroIn = 0;
                         morph = h === 'gearo' ? 0 : 1;
                         shout(o.name + '!', 1.6);
                         t = say(o.line);
-                        if (!(h === 'gearo')) return [3 /*break*/, 2];
+                        if (!(h === 'gearo')) return [3 /*break*/, 3];
+                        sfx.truck();
                         return [4 /*yield*/, wait(.7)];
-                    case 1:
+                    case 2:
                         _a.sent();
                         sfx.morph();
                         morph = .001;
-                        _a.label = 2;
-                    case 2: return [4 /*yield*/, wait(Math.max(1.5, t))];
-                    case 3:
+                        _a.label = 3;
+                    case 3: return [4 /*yield*/, wait(Math.max(1.5, t))];
+                    case 4:
                         _a.sent();
                         return [2 /*return*/];
                 }
@@ -1050,7 +1235,7 @@ var __values = (this && this.__values) || function(o) {
     var QC = [['Red', '#ff4d3d'], ['Blue', '#3d9bff'], ['Green', '#6fe07a']], QB = __spreadArray([], __read(document.querySelectorAll('.q')), false);
     QB.forEach(function (b, i) { b.style.background = QC[i][1]; b.innerHTML = $('again').innerHTML; b.onclick = function () { if (run && run.onPick)
         run.onPick(i); }; });
-    function setJudge(c) { var v = function (id, on) { return $(id).style.display = on ? '' : 'none'; }; v('mic', c === 'mic'); v('hold', c === 'mic'); v('read', c === 'grownup'); v('help', c !== 'quiz'); QB.forEach(function (b) { return b.style.display = c === 'quiz' ? '' : 'none'; }); }
+    function setJudge(c) { var v = function (id, on) { return $(id).style.display = on ? '' : 'none'; }; $('boss').classList.toggle('sides', c === 'mic'); v('mic', c === 'mic'); v('hold', c === 'mic'); v('read', c === 'grownup'); v('help', c !== 'quiz'); QB.forEach(function (b) { return b.style.display = c === 'quiz' ? '' : 'none'; }); }
     /* no microphone, no grown-up: he reads the word, hears three words and taps the matching colour */
     function quiz(id) {
         return __awaiter(this, void 0, void 0, function () {
@@ -1163,18 +1348,18 @@ var __values = (this && this.__values) || function(o) {
             return __generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
-                        hero = 'gearo';
                         morph = 1;
                         world = 5;
+                        mic.auto = true;
                         heroIn = 0;
                         squad = true;
                         boss = { x: W / 2, y: -260, ty: Math.min(275, H * .4), hp: 1, hit: 0, word: null, open: false };
                         shout('Lord Jumble!', 1.8, 'Read the word to break the shield');
-                        return [4 /*yield*/, wait(Math.max(2, say('Uh oh! Lord Jumble! ' + { mic: 'Tap the microphone, and read the word out loud!', quiz: 'Read the word. Then tap the button that says the same word!', grownup: 'Read the word out loud to break the shield!' }[run.check])))];
+                        return [4 /*yield*/, wait(Math.max(2, say('Uh oh! Lord Jumble! ' + { mic: 'I am listening! Read the word out loud!', quiz: 'Read the word. Then tap the button that says the same word!', grownup: 'Read the word out loud to break the shield!' }[run.check])))];
                     case 1:
                         _a.sent();
                         _loop_4 = function (i) {
-                            var id, ok, helped, s, res, misses, unsure, silent, tries, unheard, help, h, v, end, goal;
+                            var id, ok, helped, s, res, misses, unsure, unheard, again, blanks, since, nudged, t0, help, ear, h, v, end, goal;
                             return __generator(this, function (_b) {
                                 switch (_b.label) {
                                     case 0:
@@ -1192,12 +1377,31 @@ var __values = (this && this.__values) || function(o) {
                                             say('Read it!');
                                         listening = true;
                                         s = stat(id);
-                                        res = null, misses = 0, unsure = 0, silent = 0, tries = 0, unheard = false;
+                                        res = null, misses = 0, unsure = 0, unheard = false, again = 0, blanks = 0, since = clock, nudged = false;
+                                        t0 = clock;
                                         setJudge(run.check);
-                                        help = function () { helped = true; boss.help = true; target = id; micCancel(); res = null; say((run.check === 'mic' ? 'This word is ' : '') + ITEMS[id].say + '. Now you say it!'); };
+                                        micLook();
+                                        help = function () { helped = true; boss.help = true; target = id; since = clock; nudged = false; res = null; say((run.check === 'mic' ? 'This word is ' : '') + ITEMS[id].say + '. Now you say it!'); };
                                         run.onRead = function () { return ok = true; };
                                         run.onHelp = help;
-                                        run.onMic = function () { return listen(function (t) { return judge(id, { top: t, alts: [] }) === 'yes'; }, function (h) { return res = h; }); };
+                                        ear = function (tap) {
+                                            var at = performance.now();
+                                            listen(function (t) { return judge(id, { top: t, alts: [] }) === 'yes'; }, function (h) {
+                                                again = clock + .25;
+                                                var none = !h.top.length && !h.alts.length;
+                                                if (h.error && tap)
+                                                    res = h;
+                                                else if (h.error || none && !tap && performance.now() - at < 400 && !talking() && !paused && ++blanks >= 8) {
+                                                    mic.auto = false;
+                                                    micLook();
+                                                }
+                                                else if (!none) {
+                                                    blanks = 0;
+                                                    res = h;
+                                                }
+                                            }, 15);
+                                        };
+                                        run.onMic = function () { return ear(true); };
                                         onTap = function (x, y) { return tapRocket(x, y) || fire(boss.x, boss.y + 20, function () { sfx.clang(); burst(boss.x, boss.y + 70, '#cfd8ff', 6, .5); }); };
                                         _b.label = 1;
                                     case 1:
@@ -1208,7 +1412,23 @@ var __values = (this && this.__values) || function(o) {
                                         helped = (_b.sent()) > 1;
                                         ok = true;
                                         return [3 /*break*/, 5];
-                                    case 3: return [4 /*yield*/, until(function () { return ok || res; })];
+                                    case 3: return [4 /*yield*/, until(function () {
+                                            if (ok || res)
+                                                return true;
+                                            if (run.check !== 'mic')
+                                                return false;
+                                            if (mic.auto && !mic.on && !talking() && clock >= again)
+                                                ear(false);
+                                            if (clock - since > 30)
+                                                help();
+                                            else if (!nudged && clock - since > 15) {
+                                                nudged = true;
+                                                say('Read the word out loud!');
+                                            }
+                                            if (cfg.shoot !== 'on' && clock - t0 > 75)
+                                                ok = unheard = true; // nothing can end this fight when robots do not shoot, so move on
+                                            return ok;
+                                        })];
                                     case 4:
                                         _b.sent();
                                         if (ok)
@@ -1222,31 +1442,24 @@ var __values = (this && this.__values) || function(o) {
                                             return [3 /*break*/, 1];
                                         }
                                         v = judge(id, h);
-                                        tries++;
+                                        since = Math.max(since, clock - 8);
                                         if (h.top.length && v !== 'yes')
                                             s.heard = h.top.join(' ').slice(0, 30);
                                         if (v === 'yes')
                                             ok = true;
-                                        else if (v === 'silent') {
-                                            if (++silent >= 3 || tries >= 6) {
-                                                ok = unheard = true;
-                                            }
-                                            else {
-                                                shout('Louder!', 1.4);
-                                                say('I can not hear you. Tap, and say it louder!');
-                                            }
-                                        }
-                                        else if (helped || (v === 'unsure' && ++unsure >= 2))
-                                            ok = true; // after help, any clear try counts
                                         else if (v === 'unsure') {
-                                            shout('Again!', 1.4);
-                                            say('I think I heard it! Say it one more time!');
+                                            if (helped || ++unsure >= 2)
+                                                ok = true;
+                                            else
+                                                shout('So close!', 1.3, 'Say it again!');
                                         }
-                                        else if (++misses >= 2)
-                                            help();
-                                        else {
-                                            shout('Once more!', 1.4);
-                                            say('I am not sure. Look closely, and read it again!');
+                                        else if (v === 'no') {
+                                            if (++misses % 3 === 0)
+                                                help();
+                                            else {
+                                                shout('Try again!', 1.2);
+                                                tone(330, 260, .2, 'triangle', .2);
+                                            }
                                         }
                                         return [3 /*break*/, 1];
                                     case 5:
@@ -1259,6 +1472,7 @@ var __values = (this && this.__values) || function(o) {
                                         s.read = unheard ? 'not heard clearly' : helped ? 'with help' : { mic: 'yes, heard by the game', quiz: 'matched it to the sound', grownup: 'yes' }[run.check];
                                         run.score++;
                                         run.done++;
+                                        heal();
                                         boss.open = true;
                                         shout('Fire!', .8);
                                         say(ITEMS[id].say + '! Fire!');
@@ -1271,6 +1485,8 @@ var __values = (this && this.__values) || function(o) {
                                         _b.sent();
                                         onTap = null;
                                         boss.hp = goal;
+                                        if (goal > 0)
+                                            driveOff();
                                         return [2 /*return*/];
                                 }
                             });
@@ -1355,7 +1571,7 @@ var __values = (this && this.__values) || function(o) {
                                         if (clock > L.cut)
                                             return [2 /*return*/, "break"]; // time guard: go straight to the boss
                                         w = use[i], isMix = !w;
-                                        return [4 /*yield*/, enter(isMix ? mix.hero : w.hero)];
+                                        return [4 /*yield*/, enter(i)];
                                     case 1:
                                         _b.sent();
                                         q = void 0;
@@ -1517,26 +1733,89 @@ var __values = (this && this.__values) || function(o) {
         g.fillText(t, x, y + px * .24);
         return pw;
     }
-    function heroArt(h, t) {
+    // parts of a hero. d = damage from 0 (fine) to 4 (nearly out)
+    function armArt(h) { if (h === 'gearo') {
+        R(-9, 0, 18, 30, 5, '#c9d1d9');
+        R(-13, 26, 26, 22, 7, '#12a594');
+    }
+    else {
+        R(-10, 0, 20, 34, 4, '#37b24d');
+        C(0, 40, 10, '#ffd23f');
+    } }
+    var plaster = function (x, y, a) { g.save(); g.translate(x, y); g.rotate(a); R(-14, -5, 28, 10, 5, '#ffe3c2', 2.5); g.restore(); };
+    var crack = function (x, y, k) {
+        if (k === void 0) { k = 1; }
+        g.lineWidth = 3;
+        g.strokeStyle = INK;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + 7 * k, y + 9);
+        g.lineTo(x - 1 * k, y + 15);
+        g.lineTo(x + 8 * k, y + 26);
+        g.stroke();
+    };
+    function dizzy(y) { for (var i = 0; i < 3; i++) {
+        var a = clock * 4 + i * TAU / 3;
+        g.save();
+        g.translate(Math.cos(a) * 42, y + Math.sin(a) * 11);
+        P([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (j) { return [Math.sin(j * TAU / 10) * (j % 2 ? 4 : 10), -Math.cos(j * TAU / 10) * (j % 2 ? 4 : 10)]; }), '#ffd23f', 2.5);
+        g.restore();
+    } }
+    var xEye = function (x, y, r) { g.lineWidth = 4; g.strokeStyle = INK; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); };
+    function heroArt(h, t, d, back) {
         var e_8, _a;
+        if (d === void 0) { d = 0; }
+        if (back === void 0) { back = false; }
+        var tilt = [0, .2, -.3, .42, .62][d] + (d > 2 ? Math.sin(clock * 7) * .07 : 0);
+        var head = function (y, f) { g.save(); g.translate(0, y); g.rotate(tilt); g.translate(d > 3 ? 8 : 0, -y); f(); g.restore(); };
+        var arm = function (x, y, a) {
+            if (a === void 0) { a = .25; }
+            g.save();
+            g.translate(x, y);
+            if (d < 2) {
+                g.rotate(a + Math.sin(clock * 3) * .06);
+                armArt(h);
+            }
+            else {
+                C(0, 4, 9, '#3a3355', 3);
+                if (Math.sin(clock * 31) > .2) {
+                    g.strokeStyle = '#ffd23f';
+                    g.lineWidth = 4;
+                    g.beginPath();
+                    g.moveTo(-4, 8);
+                    g.lineTo(-14, 14);
+                    g.lineTo(-9, 20);
+                    g.lineTo(-20, 28);
+                    g.stroke();
+                }
+            }
+            g.restore();
+        };
         if (h === 'gearo') {
             var m_1 = t < 1 ? t * t * (3 - 2 * t) : 1, L_1 = function (a, b) { return a.map(function (v, i) { return lerp(v, b[i], m_1); }); }, B = function (a, b, c, r) {
                 if (r === void 0) { r = 6; }
                 var p = L_1(a, b);
                 R(p[0], p[1], p[2], p[3], r, c);
             };
+            if (m_1 > .85)
+                arm(-46, -106, .3);
             B([-80, -108, 92, 64], [-32, -122, 64, 34], '#c9d1d9');
             B([-78, -46, 76, 26], [-36, -50, 28, 50], '#ff8a1f');
             B([-4, -46, 80, 26], [8, -50, 28, 50], '#ff8a1f');
             B([12, -92, 62, 50], [-44, -112, 88, 66], '#12a594');
             B([46, -84, 24, 22], [-18, -100, 36, 22], '#c9f5ff', 4);
+            if (d > 0)
+                crack(-28, -84);
+            if (d > 2) {
+                crack(24, -104, -1);
+                C(20, -62, 9, '#3a3355', 0);
+            }
             if (m_1 > .3) {
-                var s = (m_1 - .3) / .7;
-                R(-21 * s, -112 - 40 * s, 42 * s, 40 * s, 8, '#ff8a1f');
-                if (s > .8) {
-                    R(-14, -140, 28, 11, 5, '#ffd23f', 3);
+                var s_1 = (m_1 - .3) / .7;
+                head(-112, function () { R(-21 * s_1, -112 - 40 * s_1, 42 * s_1, 40 * s_1, 8, '#ff8a1f'); if (s_1 > .8) {
+                    R(-14, -140, 28, 11, 5, d > 3 && Math.sin(clock * 20) > 0 ? '#3a3355' : '#ffd23f', 3);
                     P([[-6, -152], [6, -152], [0, -168]], '#12a594', 3);
-                }
+                } });
             }
             try {
                 for (var _b = __values([[[-54, -16, 17, 0], [-54, -96, 13, 0]], [[-20, -16, 17, 0], [-30, -10, 11, 0]], [[50, -16, 17, 0], [20, -10, 11, 0]]]), _c = _b.next(); !_c.done; _c = _b.next()) {
@@ -1555,20 +1834,40 @@ var __values = (this && this.__values) || function(o) {
             }
         }
         if (h === 'brix') {
+            arm(-44, -102, .3);
             R(-32, -46, 28, 46, 2, '#ffd23f');
-            R(4, -46, 28, 46, 2, '#ff4d3d');
+            if (d < 4)
+                R(4, -46, 28, 46, 2, '#ff4d3d');
+            else
+                R(4, -20, 28, 20, 2, '#ff4d3d');
             R(-42, -106, 84, 62, 2, '#37b24d');
             R(-42, -86, 84, 14, 0, '#1c7a35', 3);
-            R(-30, -154, 60, 50, 4, '#f1c08b');
-            R(-30, -150, 60, 14, 2, '#1c7a35', 3);
-            P([[30, -148], [56, -160], [50, -138]], '#1c7a35', 3);
-            R(-22, -166, 16, 12, 2, '#37b24d', 3);
-            R(6, -166, 16, 12, 2, '#37b24d', 3);
-            eyes(0, -124, 12);
+            if (d > 0)
+                R(18, -70, 24, 18, 1, INK, 0);
+            if (d > 2) {
+                R(-42, -62, 22, 18, 1, INK, 0);
+                R(-4, -106, 20, 16, 1, INK, 0);
+            }
+            head(-106, function () { R(-30, -154, 60, 50, 4, '#f1c08b'); R(-30, -150, 60, 14, 2, '#1c7a35', 3); P([[30, -148], [56, -160], [50, -138]], '#1c7a35', 3); if (d < 3)
+                R(-22, -166, 16, 12, 2, '#37b24d', 3); R(6, -166, 16, 12, 2, '#37b24d', 3); if (d > 3) {
+                xEye(-12, -124, 6);
+                xEye(12, -124, 6);
+            }
+            else
+                eyes(0, -124, 12); });
+            if (d > 2)
+                dizzy(-186);
         }
         if (h === 'loop') {
             R(-24, -50, 18, 50, 8, '#4b2a9b');
             R(6, -50, 18, 50, 8, '#4b2a9b');
+            if (d < 2) {
+                g.save();
+                g.translate(-34, -98);
+                g.rotate(.45);
+                R(-8, 0, 16, 46, 8, '#7b4de0');
+                g.restore();
+            }
             P([[-36, -104], [36, -104], [22, -44], [-22, -44]], '#7b4de0');
             g.lineWidth = 4;
             g.strokeStyle = '#fff';
@@ -1576,74 +1875,315 @@ var __values = (this && this.__values) || function(o) {
             for (var a = 0; a < 14; a += .3)
                 g.lineTo(Math.cos(a) * a * 1.1, -78 + Math.sin(a) * a * 1.1);
             g.stroke();
-            C(0, -130, 29, '#7b4de0');
-            C(-11, -130, 11, '#c8f135');
-            C(12, -130, 11, '#c8f135');
-            g.lineWidth = 5;
-            g.strokeStyle = '#c8f135';
-            g.beginPath();
-            g.moveTo(-14, -158);
-            g.quadraticCurveTo(-24, -176, -34, -168);
-            g.moveTo(14, -158);
-            g.quadraticCurveTo(24, -176, 34, -168);
-            g.stroke();
+            if (d >= 2) {
+                g.lineWidth = 6;
+                g.strokeStyle = '#fff';
+                g.beginPath();
+                g.moveTo(-34, -68);
+                g.lineTo(22, -104);
+                g.stroke();
+                R(-36, -78, 54, 20, 9, '#fff');
+                C(18, -68, 8, '#7b4de0', 3);
+            }
+            head(-104, function () {
+                C(0, -130, 29, '#7b4de0');
+                C(-11, -130, 11, '#c8f135');
+                if (d > 2) {
+                    C(12, -130, 11, INK, 3);
+                    xEye(12, -130, 0);
+                }
+                else
+                    C(12, -130, 11, '#c8f135');
+                if (d > 3)
+                    xEye(-11, -130, 6);
+                if (d > 0)
+                    plaster(-4, -150, -.3);
+                g.lineWidth = 5;
+                g.strokeStyle = '#c8f135';
+                g.beginPath();
+                g.moveTo(-14, -158);
+                g.quadraticCurveTo(-24, -176, -34, -168);
+                g.moveTo(14, -158);
+                if (d > 0) {
+                    g.lineTo(24, -168);
+                    g.lineTo(38, -146);
+                }
+                else
+                    g.quadraticCurveTo(24, -176, 34, -168);
+                g.stroke();
+            });
+            if (d > 2)
+                dizzy(-176);
         }
         if (h === 'mudge') {
             R(-30, -26, 20, 26, 6, '#5b3a1e');
             R(10, -26, 20, 26, 6, '#5b3a1e');
+            if (back) {
+                P([[-34, -146], [-40, -112], [-14, -130]], '#ff7f9f');
+                P([[34, -146], [40, -112], [14, -130]], '#ff7f9f');
+                C(0, -108, 34, '#ffb3c6');
+                C(0, -64, 52, '#ff9db5');
+                g.lineWidth = 4;
+                g.strokeStyle = INK;
+                g.beginPath();
+                g.moveTo(0, -58);
+                g.lineTo(0, -24);
+                g.stroke();
+                g.lineWidth = 7;
+                g.strokeStyle = '#ff7f9f';
+                g.beginPath();
+                for (var a = 0; a < 9; a += .3)
+                    g.lineTo(Math.cos(a) * 9 + a * 1.6, -84 - Math.sin(a) * 9);
+                g.stroke();
+                return;
+            }
             C(0, -66, 48, '#ff9db5');
             R(-42, -62, 84, 22, 8, '#3d7be0');
-            P([[-34, -150], [-40, -116], [-14, -134]], '#ff7f9f');
-            P([[34, -150], [40, -116], [14, -134]], '#ff7f9f');
-            C(0, -114, 36, '#ffb3c6');
-            R(-30, -138, 60, 20, 10, '#5b3a1e', 3);
-            C(-13, -126, 10, '#c9f5ff', 3);
-            C(13, -126, 10, '#c9f5ff', 3);
-            C(-12, -126, 4, INK, 0);
-            C(14, -126, 4, INK, 0);
-            g.beginPath();
-            g.ellipse(0, -104, 17, 12, 0, 0, TAU);
-            g.fillStyle = '#ff7f9f';
-            g.fill();
-            g.stroke();
-            C(-6, -104, 3, INK, 0);
-            C(6, -104, 3, INK, 0);
-            C(-30, -52, 6, '#7a4a26', 0);
-            C(24, -34, 8, '#7a4a26', 0);
+            if (d > 1) {
+                plaster(-22, -78, .5);
+                plaster(-22, -78, -1);
+            }
+            if (d > 2)
+                R(-46, -40, 92, 14, 5, '#fff', 3);
+            head(-84, function () {
+                P([[-34, -150], [-40, -116], [-14, -134]], '#ff7f9f');
+                if (d < 2)
+                    P([[34, -150], [40, -116], [14, -134]], '#ff7f9f');
+                else
+                    P([[14, -138], [46, -128], [34, -104]], '#ff7f9f');
+                C(0, -114, 36, '#ffb3c6');
+                if (d > 1)
+                    C(13, -126, 17, '#8d5fb5', 0);
+                R(-30, -138, 60, 20, 10, '#5b3a1e', 3);
+                C(-13, -126, 10, '#c9f5ff', 3);
+                C(13, -126, 10, d > 0 ? '#fff' : '#c9f5ff', 3);
+                if (d > 0)
+                    crack(10, -136, .7);
+                if (d > 3) {
+                    xEye(-13, -126, 5);
+                    xEye(13, -126, 5);
+                }
+                else {
+                    C(-12, -126, 4, INK, 0);
+                    C(14, -126, 4, INK, 0);
+                }
+                g.lineWidth = 4;
+                g.strokeStyle = INK;
+                g.beginPath();
+                g.ellipse(0, -104, 17, 12, 0, 0, TAU);
+                g.fillStyle = '#ff7f9f';
+                g.fill();
+                g.stroke();
+                C(-6, -104, 3, INK, 0);
+                C(6, -104, 3, INK, 0);
+            });
+            if (d > 2)
+                dizzy(-166);
         }
         if (h === 'dash') {
-            P([[-20, -104], [-74, -40 + Math.sin(clock * 8) * 8], [-24, -30]], '#ff4d3d');
+            var w = Math.sin(clock * 8) * 8;
+            P(d < 2 ? [[-20, -104], [-74, -40 + w], [-24, -30]] : [[-20, -104], [-52, -72 + w], [-38, -66], [-58, -44 + w], [-30, -52], [-24, -34]], '#ff4d3d');
             R(-30, -44, 20, 44, 8, '#fff3dc');
             R(10, -44, 20, 44, 8, '#fff3dc');
+            if (d > 2)
+                R(8, -30, 24, 16, 4, '#fff', 3);
             R(-34, -102, 68, 66, 24, '#fff3dc');
             C(18, -62, 14, '#a5673f', 0);
-            C(0, -126, 34, '#fff3dc');
-            C(14, -134, 15, '#a5673f', 0);
-            R(-48, -150, 20, 44, 10, '#a5673f');
-            R(28, -150, 20, 44, 10, '#a5673f');
-            eyes(0, -132, 13);
+            if (d > 1)
+                plaster(-10, -64, .4);
+            head(-98, function () {
+                if (d > 2)
+                    P([[-30, -96], [30, -96], [62, -166], [-62, -166]], 'rgba(255,255,255,.85)');
+                C(0, -126, 34, '#fff3dc');
+                C(14, -134, 15, '#a5673f', 0);
+                R(-48, -150, 20, 44, 10, '#a5673f');
+                if (d < 1)
+                    R(28, -150, 20, 44, 10, '#a5673f');
+                else {
+                    g.save();
+                    g.translate(34, -146);
+                    g.rotate(-1.1);
+                    R(-8, 0, 20, 44, 10, '#a5673f');
+                    R(-8, 18, 20, 12, 3, '#fff', 3);
+                    g.restore();
+                }
+                if (d > 3) {
+                    xEye(-13, -132, 6);
+                    xEye(13, -132, 6);
+                }
+                else
+                    eyes(0, -132, 13);
+                if (d > 1) {
+                    g.beginPath();
+                    g.ellipse(6, -98, 6, 10, 0, 0, TAU);
+                    g.fillStyle = '#ff7f9f';
+                    g.fill();
+                }
+                g.beginPath();
+                g.ellipse(0, -112, 10, 7, 0, 0, TAU);
+                g.fillStyle = INK;
+                g.fill();
+                R(-24, -98, 48, 10, 5, '#19b5c9', 3);
+            });
+            if (d > 2)
+                dizzy(-182);
+        }
+    }
+    function sword(len, pw) {
+        var e_9, _a;
+        if (pw === void 0) { pw = 1; }
+        g.lineCap = 'round';
+        try {
+            for (var _b = __values([['rgba(255,60,60,.35)', 26], ['#ff3b3b', 14], ['#fff', 6]]), _c = _b.next(); !_c.done; _c = _b.next()) {
+                var _d = __read(_c.value, 2), c = _d[0], w = _d[1];
+                g.strokeStyle = c;
+                g.lineWidth = w * pw;
+                g.beginPath();
+                g.moveTo(26, 0);
+                g.lineTo(26 + len, 0);
+                g.stroke();
+            }
+        }
+        catch (e_9_1) { e_9 = { error: e_9_1 }; }
+        finally {
+            try {
+                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
+            }
+            finally { if (e_9) throw e_9.error; }
+        }
+        g.lineCap = 'butt';
+        R(-6, -7, 32, 14, 4, '#3a3355');
+    }
+    function pooArt(x, y, k) {
+        var e_10, _a;
+        if (k === void 0) { k = 1; }
+        g.save();
+        g.translate(x, y);
+        g.scale(k, k);
+        try {
+            for (var _b = __values([[12, 26, 12], [0, 19, 11], [-11, 12, 9]]), _c = _b.next(); !_c.done; _c = _b.next()) {
+                var _d = __read(_c.value, 3), py = _d[0], w = _d[1], h = _d[2];
+                g.beginPath();
+                g.ellipse(0, py, w, h, 0, 0, TAU);
+                g.fillStyle = '#7a4a26';
+                g.fill();
+                g.lineWidth = 4;
+                g.strokeStyle = INK;
+                g.stroke();
+            }
+        }
+        catch (e_10_1) { e_10 = { error: e_10_1 }; }
+        finally {
+            try {
+                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
+            }
+            finally { if (e_10) throw e_10.error; }
+        }
+        P([[-7, -17], [7, -17], [3, -30]], '#7a4a26', 3);
+        R(-15, 3, 30, 14, 4, '#7a4a26', 0);
+        C(-8, 2, 5, '#fff', 2);
+        C(8, 2, 5, '#fff', 2);
+        C(-7, 3, 2, INK, 0);
+        C(9, 3, 2, INK, 0);
+        g.restore();
+    }
+    function arrowArt() { g.lineWidth = 11; g.strokeStyle = INK; g.beginPath(); g.moveTo(-34, 0); g.lineTo(26, 0); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#ffd23f'; g.beginPath(); g.moveTo(-34, 0); g.lineTo(26, 0); g.stroke(); P([[22, -11], [44, 0], [22, 11]], '#c9d1d9', 3); P([[-44, -12], [-24, 0], [-44, 12], [-34, 0]], '#ff4d3d', 3); }
+    function rockArt(r) { if (r.k === 0)
+        R(-r.r, -r.r * .7, r.r * 2, r.r * 1.4, 8, r.c);
+    else if (r.k === 1)
+        P([0, 1, 2, 3, 4, 5, 6].map(function (i) { return [Math.cos(i / 7 * TAU) * r.r * (i % 2 ? 1 : .8), Math.sin(i / 7 * TAU) * r.r]; }), r.c);
+    else {
+        C(0, 0, r.r, r.c);
+        C(0, 0, r.r * .4, '#fff');
+    } }
+    // the weapon in the hero's right hand, pointing along +x
+    function weaponArt(h, pw) {
+        if (pw === void 0) { pw = 1; }
+        var k = Math.pow(pw, .5);
+        if (h === 'mudge')
+            return;
+        C(0, 0, 15, h === 'dash' ? '#fff3dc' : '#3a3355');
+        if (h === 'gearo') {
+            R(-20, 8, 34, 22, 10, '#ff4d3d');
+            R(6, -13 * k, 46, 26 * k, 7, '#ff8a1f');
+            P([[50, -10 * k], [74, -18 * k], [74, 18 * k], [50, 10 * k]], '#3a3355');
+            var f = 10 + Math.sin(clock * 40) * 4;
+            P([[76, -6], [76 + f, 0], [76, 6]], '#ffd23f', 0);
+        }
+        if (h === 'brix') {
+            if (!shots.some(function (s) { return s.kind === 'blade'; }))
+                sword(76 * k, k);
+        }
+        if (h === 'loop') {
+            R(6, -13 * k, 46, 26 * k, 8, '#fff');
+            R(48, -17 * k, 20, 34 * k, 6, '#7b4de0');
+        }
+        if (h === 'dash') {
+            var p = recoil > 0 ? 0 : 16;
+            g.lineWidth = 11;
+            g.strokeStyle = INK;
             g.beginPath();
-            g.ellipse(0, -112, 10, 7, 0, 0, TAU);
-            g.fillStyle = INK;
-            g.fill();
-            R(-24, -98, 48, 10, 5, '#19b5c9', 3);
+            g.arc(-4, 0, 48, -1.15, 1.15);
+            g.stroke();
+            g.lineWidth = 5;
+            g.strokeStyle = '#d98032';
+            g.beginPath();
+            g.arc(-4, 0, 48, -1.15, 1.15);
+            g.stroke();
+            g.lineWidth = 3;
+            g.strokeStyle = '#fff';
+            g.beginPath();
+            g.moveTo(16, -44);
+            g.lineTo(16 - p, 0);
+            g.lineTo(16, 44);
+            g.stroke();
+            if (p) {
+                g.save();
+                g.translate(32, 0);
+                arrowArt();
+                g.restore();
+            }
+        }
+    }
+    function flameArt() {
+        var e_11, _a;
+        var f = flame, m = muzzle(), x = f.follow ? f.follow.x : f.x, y = f.follow ? f.follow.y : f.y, reach = Math.min(1, f.t / .2), tail = Math.max(0, (f.t - .35) / .2);
+        try {
+            for (var _b = __values([['#ff4d3d', 1], ['#ff8a1f', .72], ['#ffe27a', .42]]), _c = _b.next(); !_c.done; _c = _b.next()) {
+                var _d = __read(_c.value, 2), c = _d[0], z = _d[1];
+                for (var i = 0; i < 13; i++) {
+                    var k = i / 12;
+                    if (k > reach || k < tail)
+                        continue;
+                    var w = Math.sin(clock * 38 + i * 1.7) * 13 * k;
+                    C(lerp(m.x, x, k) + w, lerp(m.y, y, k) + w * .6, (9 + 34 * k) * z * Math.pow(Math.min(power, 1.6), .5), c, 0);
+                }
+            }
+        }
+        catch (e_11_1) { e_11 = { error: e_11_1 }; }
+        finally {
+            try {
+                if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
+            }
+            finally { if (e_11) throw e_11.error; }
         }
     }
     function shotArt(k, x, y, p, a) {
-        var e_9, _a;
+        var e_12, _a;
+        if (k === 'fire')
+            return;
         g.save();
         g.translate(x, y);
         g.scale(p, p);
         g.rotate(a);
-        if (k === 'bolt') {
-            C(0, 0, 17, '#ff8a1f');
-            C(0, 0, 8, '#fff3a0', 0);
+        if (k === 'blade') {
+            g.translate(-60, 0);
+            sword(90, 1.2);
         }
-        if (k === 'brick') {
-            R(-20, -11, 40, 22, 2, '#ff4d3d');
-            R(-15, -18, 11, 8, 1, '#ff4d3d', 3);
-            R(4, -18, 11, 8, 1, '#ff4d3d', 3);
-        }
+        if (k === 'poo')
+            pooArt(0, 0, 1.15);
+        if (k === 'arrow')
+            arrowArt();
         if (k === 'web') {
             g.lineWidth = 4;
             g.strokeStyle = '#fff';
@@ -1662,26 +2202,13 @@ var __values = (this && this.__values) || function(o) {
                     g.stroke();
                 }
             }
-            catch (e_9_1) { e_9 = { error: e_9_1 }; }
+            catch (e_12_1) { e_12 = { error: e_12_1 }; }
             finally {
                 try {
                     if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
                 }
-                finally { if (e_9) throw e_9.error; }
+                finally { if (e_12) throw e_12.error; }
             }
-        }
-        if (k === 'mud') {
-            C(0, 0, 17, '#7a4a26');
-            C(-14, 8, 8, '#7a4a26', 0);
-            C(13, 9, 7, '#7a4a26', 0);
-        }
-        if (k === 'ball') {
-            C(0, 0, 16, '#c8f135');
-            g.lineWidth = 3;
-            g.strokeStyle = '#fff';
-            g.beginPath();
-            g.arc(-16, 0, 14, -.8, .8);
-            g.stroke();
         }
         g.restore();
     }
@@ -1699,16 +2226,34 @@ var __values = (this && this.__values) || function(o) {
         g.moveTo(30, by + 20);
         g.lineTo(44, -30);
         g.stroke();
-        var k = Math.cos(clock * 40) * 34;
+        var jam = d.caught === 'poo', k = jam ? 34 : Math.cos(clock * 40) * 34;
         R(-k, by - 46, k * 2, 8, 4, '#fff', 3);
         R(-3, by - 42, 6, 16, 0, INK, 0);
-        C(0, by, 32, d.c);
+        C(0, by, 32, d.burn > .4 ? '#3a3355' : d.c);
         C(0, by - 2, 15, d.charge > 0 ? '#ff4d3d' : '#fff', 3);
         var a = Math.atan2(H - d.y, heroX - d.x);
         C(Math.cos(a) * 6, by - 2 + Math.sin(a) * 6, 7, INK, 0);
         d.w = word(d.id, 0, 8, Math.min(76, W / d.n * .27), '#fff', d.glow);
-        if (d.caught)
+        if (d.caught === 'web')
             netArt(d.w / 2 + 22, 86);
+        if (jam) {
+            pooArt(0, by - 48, 1.2);
+            C(-20, by + 12, 7, '#7a4a26', 0);
+            C(24, by - 8, 9, '#7a4a26', 0);
+        }
+        if (d.caught === 'arrow') {
+            g.save();
+            g.translate(-18, by + 14);
+            g.rotate(-.7);
+            arrowArt();
+            g.restore();
+        }
+        if (d.burn)
+            for (var i = 0; i < 9; i++) {
+                var fx = (i - 4) * d.w / 8, h = (30 + Math.sin(clock * 30 + i * 2) * 14) * (.5 + d.burn);
+                P([[fx - 15, -34], [fx, -34 - h], [fx + 15, -34]], i % 2 ? '#ff8a1f' : '#ff4d3d', 0);
+                P([[fx - 8, -34], [fx, -34 - h * .55], [fx + 8, -34]], '#ffe27a', 0);
+            }
         if (d.shield > 0) {
             g.globalAlpha = Math.min(1, d.shield) * .75;
             g.beginPath();
@@ -1756,7 +2301,7 @@ var __values = (this && this.__values) || function(o) {
     function heart(x, y, r, c) { g.beginPath(); g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.9, y - r * .2, x - r * .9, y - r * 1.5, x, y - r * .45); g.bezierCurveTo(x + r * .9, y - r * 1.5, x + r * 1.9, y - r * .2, x, y + r); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(); }
     function rocketArt(r) { g.save(); g.translate(r.x, r.y); g.rotate(r.a); var f = 22 + Math.sin(clock * 50) * 8; P([[-24, -11], [-24 - f, 0], [-24, 11]], '#ffd23f', 3); P([[-26, -20], [-6, -10], [-6, 10], [-26, 20]], '#1c1433', 0); R(-24, -13, 40, 26, 8, '#ff4d3d'); P([[14, -13], [36, 0], [14, 13]], '#fff'); C(2, 0, 6, '#fff', 3); g.restore(); }
     function netArt(w, h) {
-        var e_10, _a;
+        var e_13, _a;
         g.lineWidth = 4;
         g.strokeStyle = '#fff';
         for (var i = 0; i < 8; i++) {
@@ -1777,16 +2322,16 @@ var __values = (this && this.__values) || function(o) {
                 g.stroke();
             }
         }
-        catch (e_10_1) { e_10 = { error: e_10_1 }; }
+        catch (e_13_1) { e_13 = { error: e_13_1 }; }
         finally {
             try {
                 if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
             }
-            finally { if (e_10) throw e_10.error; }
+            finally { if (e_13) throw e_13.error; }
         }
     }
     function strand(x, y, sag) {
-        var e_11, _a;
+        var e_14, _a;
         if (sag === void 0) { sag = 0; }
         var m = muzzle();
         try {
@@ -1801,12 +2346,12 @@ var __values = (this && this.__values) || function(o) {
                 g.stroke();
             }
         }
-        catch (e_11_1) { e_11 = { error: e_11_1 }; }
+        catch (e_14_1) { e_14 = { error: e_14_1 }; }
         finally {
             try {
                 if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
             }
-            finally { if (e_11) throw e_11.error; }
+            finally { if (e_14) throw e_14.error; }
         }
         g.lineCap = 'butt';
     }
@@ -1877,7 +2422,7 @@ var __values = (this && this.__values) || function(o) {
         g.fillText(t, x, y);
     }
     function draw() {
-        var e_12, _a, e_13, _b, e_14, _c, e_15, _d, e_16, _e;
+        var e_15, _a, e_16, _b, e_17, _c, e_18, _d, e_19, _e, e_20, _f, e_21, _g;
         g.setTransform(S, 0, 0, S, 0, 0);
         backdrop();
         g.save();
@@ -1885,36 +2430,27 @@ var __values = (this && this.__values) || function(o) {
             g.translate(rnd(-1, 1) * shake * 14, rnd(-1, 1) * shake * 14);
         if (boss)
             bossArt(boss);
-        var _loop_6 = function (r) {
-            if (!r.dead) {
-                g.save();
-                g.translate(r.x, r.y);
-                g.rotate(r.a);
-                if (r.heart)
-                    heart(0, 0, r.r * .8, r.c);
-                else if (r.k === 0)
-                    R(-r.r, -r.r * .7, r.r * 2, r.r * 1.4, 8, r.c);
-                else if (r.k === 1)
-                    P([0, 1, 2, 3, 4, 5, 6].map(function (i) { return [Math.cos(i / 7 * TAU) * r.r * (i % 2 ? 1 : .8), Math.sin(i / 7 * TAU) * r.r]; }), r.c);
-                else {
-                    C(0, 0, r.r, r.c);
-                    C(0, 0, r.r * .4, '#fff');
-                }
-                g.restore();
-            }
-        };
         try {
             for (var rocks_2 = __values(rocks), rocks_2_1 = rocks_2.next(); !rocks_2_1.done; rocks_2_1 = rocks_2.next()) {
                 var r = rocks_2_1.value;
-                _loop_6(r);
+                if (!r.dead) {
+                    g.save();
+                    g.translate(r.x, r.y);
+                    g.rotate(r.a);
+                    if (r.heart)
+                        heart(0, 0, r.r * .8, r.c);
+                    else
+                        rockArt(r);
+                    g.restore();
+                }
             }
         }
-        catch (e_12_1) { e_12 = { error: e_12_1 }; }
+        catch (e_15_1) { e_15 = { error: e_15_1 }; }
         finally {
             try {
                 if (rocks_2_1 && !rocks_2_1.done && (_a = rocks_2.return)) _a.call(rocks_2);
             }
-            finally { if (e_12) throw e_12.error; }
+            finally { if (e_15) throw e_15.error; }
         }
         if (cracks) {
             var c = cracks, k = Math.min(1, c.t * 4);
@@ -1943,53 +2479,131 @@ var __values = (this && this.__values) || function(o) {
                     strand(r.x, r.y);
             }
         }
-        catch (e_13_1) { e_13 = { error: e_13_1 }; }
+        catch (e_16_1) { e_16 = { error: e_16_1 }; }
         finally {
             try {
                 if (rocks_3_1 && !rocks_3_1.done && (_b = rocks_3.return)) _b.call(rocks_3);
             }
-            finally { if (e_13) throw e_13.error; }
+            finally { if (e_16) throw e_16.error; }
         }
         try {
-            for (var drones_3 = __values(drones), drones_3_1 = drones_3.next(); !drones_3_1.done; drones_3_1 = drones_3.next()) {
-                var d = drones_3_1.value;
-                if (d.caught)
+            for (var drones_2 = __values(drones), drones_2_1 = drones_2.next(); !drones_2_1.done; drones_2_1 = drones_2.next()) {
+                var d = drones_2_1.value;
+                if (d.caught === 'web')
                     strand(d.x, d.y - 20, 30);
             }
         }
-        catch (e_14_1) { e_14 = { error: e_14_1 }; }
+        catch (e_17_1) { e_17 = { error: e_17_1 }; }
         finally {
             try {
-                if (drones_3_1 && !drones_3_1.done && (_c = drones_3.return)) _c.call(drones_3);
+                if (drones_2_1 && !drones_2_1.done && (_c = drones_2.return)) _c.call(drones_2);
             }
-            finally { if (e_14) throw e_14.error; }
+            finally { if (e_17) throw e_17.error; }
         }
         drones.forEach(droneArt);
         // heroes
-        var names = Object.keys(HEROES), hopY = hop > 0 ? -Math.sin((1 - hop) * Math.PI) * 70 : 0;
-        if (squad || !run) {
-            var gap_1 = Math.min(W / 5.6, 170), only = run ? names : names;
-            only.forEach(function (n, i) { if (boss && n === hero)
-                return; var x = W / 2 + (i - 2) * gap_1 * (boss ? 1.25 : 1) + (boss && i === 2 ? gap_1 * .62 : 0); g.save(); g.translate(x, H - 30 + (party || !run ? -Math.abs(Math.sin(clock * (party ? 5 : 2) + i * .7)) * (party ? 50 : 10) : 0)); var k = boss ? .62 : .95; g.scale(k, k); heroArt(n, n === 'gearo' && !boss ? clamp(Math.sin(clock * .8) * 2 + .6, 0, 1) : 1); g.restore(); });
+        var hopY = hop > 0 ? -Math.sin((1 - hop) * Math.PI) * 70 : 0, dm = damage();
+        try {
+            for (var wrecks_1 = __values(wrecks), wrecks_1_1 = wrecks_1.next(); !wrecks_1_1.done; wrecks_1_1 = wrecks_1.next()) {
+                var w = wrecks_1_1.value;
+                g.save();
+                g.translate(w.x, w.y);
+                g.rotate(w.a);
+                w.draw();
+                g.restore();
+            }
         }
-        if (run && (!squad || boss) && !(hurt > 0 && Math.sin(clock * 22) > .3)) {
-            var bx = heroX, by = H - 24 + hopY, a = armA();
+        catch (e_18_1) { e_18 = { error: e_18_1 }; }
+        finally {
+            try {
+                if (wrecks_1_1 && !wrecks_1_1.done && (_d = wrecks_1.return)) _d.call(wrecks_1);
+            }
+            finally { if (e_18) throw e_18.error; }
+        }
+        if (picking) {
             g.save();
-            g.translate(bx, by);
+            g.translate(0, 20 - Math.max(110, 96 * H / innerHeight));
+            var gap_1 = W / 5, k_1 = Math.min(1.25, gap_1 / 150);
+            NAMES.forEach(function (n, i) {
+                var on = picking.i === i, x = gap_1 * (i + .5), up = on ? 90 * Math.sin(Math.min(1, (clock - picking.t2 || 0) * 2) * Math.PI) : Math.abs(Math.sin(clock * 3 + i * .7)) * 8;
+                if (picking.i >= 0 && !on)
+                    g.globalAlpha = .35;
+                R(x - gap_1 * .44, H - 296, gap_1 * .88, 276, 22, on ? '#ffd23f' : 'rgba(255,255,255,.82)');
+                g.save();
+                g.translate(x - (n === 'mudge' ? 0 : 14), H - 44 - up);
+                g.scale(k_1, k_1);
+                heroArt(n, n === 'gearo' ? clamp(Math.sin(clock * 1.6) * 2 + 1, 0, 1) : 1);
+                if (n === 'mudge')
+                    pooArt(48, -22, .9);
+                else if (n !== 'gearo' || Math.sin(clock * 1.6) * 2 + 1 >= 1) {
+                    g.translate(48, -84);
+                    g.rotate(-1);
+                    g.scale(.72, .72);
+                    weaponArt(n);
+                }
+                g.restore();
+                g.globalAlpha = 1;
+            });
+            g.restore();
+        }
+        else if (squad || !run) {
+            var list = boss ? NAMES.filter(function (n) { return n !== hero; }) : NAMES, gap_2 = Math.min(W / 5.6, 170);
+            list.forEach(function (n, i) { var x = boss ? W / 2 + [-2.4, -1.4, 1.7, 2.7][i] * gap_2 : W / 2 + (i - 2) * gap_2; g.save(); g.translate(x, H - 30 + (party || !run ? -Math.abs(Math.sin(clock * (party ? 5 : 2) + i * .7)) * (party ? 50 : 10) : 0)); var k = boss ? .62 : .95; g.scale(k, k); heroArt(n, n === 'gearo' && !boss ? clamp(Math.sin(clock * .8) * 2 + .6, 0, 1) : 1); g.restore(); });
+        }
+        if (run && !picking && (!squad || boss)) {
+            var bx = heroX, by = H - 24 + hopY, a = armA(), back = hero === 'mudge' && act > .25, kick = hurt > .7 ? (hurt - .7) * 2 : 0;
+            g.save();
+            g.translate(bx + (kick ? rnd(-8, 8) * kick : 0), by);
+            if (kick)
+                g.rotate(-.35 * kick);
+            else if (dm > 3)
+                g.rotate(Math.sin(clock * 5) * .05);
             g.scale(1.08, 1.08);
-            heroArt(hero, morph);
+            if (back)
+                g.scale(1 + Math.max(0, act - .7) * .5, 1 - Math.max(0, act - .7) * .4);
+            heroArt(hero, morph, dm, back);
             g.restore();
             if (morph >= 1) {
                 g.save();
                 g.translate(bx + GX, H - GY + hopY);
-                C(0, 0, 15, '#3a3355');
                 g.rotate(a);
                 g.translate(-recoil * 16, 0);
-                R(6, -15 * Math.pow(power, .5), 50, 30 * Math.pow(power, .5), 8, HEROES[hero].c);
-                R(50, -19 * Math.pow(power, .5), 24, 38 * Math.pow(power, .5), 6, '#3a3355');
+                weaponArt(hero, Math.min(power, 2));
                 g.restore();
             }
+            if (healT > 0) {
+                var k = 1 - healT;
+                g.globalAlpha = healT;
+                g.lineWidth = 9;
+                g.strokeStyle = '#6fe07a';
+                g.beginPath();
+                g.ellipse(bx, by - 80, 60 + k * 70, 90 + k * 50, 0, 0, TAU);
+                g.stroke();
+                for (var i = 0; i < 5; i++) {
+                    var x = bx + (i - 2) * 34, y = by - 40 - k * 130 - (i % 2) * 30;
+                    R(x - 4, y - 13, 8, 26, 2, '#6fe07a', 0);
+                    R(x - 13, y - 4, 26, 8, 2, '#6fe07a', 0);
+                }
+                g.globalAlpha = 1;
+            }
         }
+        try {
+            for (var smoke_1 = __values(smoke), smoke_1_1 = smoke_1.next(); !smoke_1_1.done; smoke_1_1 = smoke_1.next()) {
+                var p = smoke_1_1.value;
+                g.globalAlpha = clamp(1 - p.t / 1.3, 0, 1) * .7;
+                C(p.x, p.y, p.r * (.6 + p.t), p.c, 0);
+            }
+        }
+        catch (e_19_1) { e_19 = { error: e_19_1 }; }
+        finally {
+            try {
+                if (smoke_1_1 && !smoke_1_1.done && (_e = smoke_1.return)) _e.call(smoke_1);
+            }
+            finally { if (e_19) throw e_19.error; }
+        }
+        g.globalAlpha = 1;
+        if (flame && run)
+            flameArt();
         rockets.forEach(rocketArt);
         try {
             for (var shots_1 = __values(shots), shots_1_1 = shots_1.next(); !shots_1_1.done; shots_1_1 = shots_1.next()) {
@@ -1997,15 +2611,16 @@ var __values = (this && this.__values) || function(o) {
                 var k = s.t / s.d;
                 if (s.kind === 'web')
                     strand(lerp(s.x0, s.x, k), lerp(s.y0, s.y, k), -20 * (1 - k));
-                shotArt(s.kind, lerp(s.x0, s.x, k), lerp(s.y0, s.y, k), lerp(1.1, .9, k) * Math.min(s.p, 1.8), s.a + k * 8);
+                var arc = s.kind === 'poo' ? -Math.sin(k * Math.PI) * 90 : 0;
+                shotArt(s.kind, lerp(s.x0, s.x, k), lerp(s.y0, s.y, k) + arc, lerp(1.1, .9, k) * Math.min(s.p, 1.8), s.kind === 'arrow' ? Math.atan2(s.y - s.y0, s.x - s.x0) : s.kind === 'blade' ? s.a + k * 16 : s.a + k * 8);
             }
         }
-        catch (e_15_1) { e_15 = { error: e_15_1 }; }
+        catch (e_20_1) { e_20 = { error: e_20_1 }; }
         finally {
             try {
-                if (shots_1_1 && !shots_1_1.done && (_d = shots_1.return)) _d.call(shots_1);
+                if (shots_1_1 && !shots_1_1.done && (_f = shots_1.return)) _f.call(shots_1);
             }
-            finally { if (e_15) throw e_15.error; }
+            finally { if (e_20) throw e_20.error; }
         }
         if (mic.on && boss) {
             g.lineWidth = 8;
@@ -2034,12 +2649,12 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_16_1) { e_16 = { error: e_16_1 }; }
+        catch (e_21_1) { e_21 = { error: e_21_1 }; }
         finally {
             try {
-                if (bits_1_1 && !bits_1_1.done && (_e = bits_1.return)) _e.call(bits_1);
+                if (bits_1_1 && !bits_1_1.done && (_g = bits_1.return)) _g.call(bits_1);
             }
-            finally { if (e_16) throw e_16.error; }
+            finally { if (e_21) throw e_21.error; }
         }
         g.globalAlpha = 1;
         if (plate) {
@@ -2081,7 +2696,7 @@ var __values = (this && this.__values) || function(o) {
             g.fillRect(0, 0, W, H);
         }
         if (banner) {
-            var b = banner, k = Math.min(1, b.t * 6), s = (.4 + .6 * k) * (1 + Math.max(0, .15 - Math.abs(b.t - .18)) * 1.2), px = Math.min(92, W / (b.text.length * .62)), y = run && drones.length ? H * .62 : H * .42;
+            var b = banner, k = Math.min(1, b.t * 6), s = (.4 + .6 * k) * (1 + Math.max(0, .15 - Math.abs(b.t - .18)) * 1.2), px = Math.min(92, W / (b.text.length * .62)), y = picking ? (H < 760 ? 120 : H * .28) : run && drones.length ? H * .62 : boss && boss.word && !boss.open ? Math.min(H * .66, boss.ty + 210) : H * .42;
             g.save();
             g.translate(W / 2, y);
             g.scale(s, s);
@@ -2098,12 +2713,29 @@ var __values = (this && this.__values) || function(o) {
     }
     /* ===================== LOOP ===================== */
     function tick(dt) {
-        var e_17, _a, e_18, _b, e_19, _c, e_20, _d, e_21, _e, e_22, _f, e_23, _g;
+        var e_22, _a, e_23, _b, e_24, _c, e_25, _d, e_26, _e, e_27, _f, e_28, _g, e_29, _h, e_30, _j;
         scroll += dt * 60;
         clock += dt;
         heroX = lerp(-140, W / 2, 1 - Math.pow((1 - heroIn), 3));
+        if (drive) {
+            drive.t += dt;
+            var k = Math.min(1, drive.t / drive.d), a = clamp((k - .15) / .7, 0, 1);
+            var x = W / 2 + a * (W + 340);
+            if (x > W + 170)
+                x -= W + 340;
+            heroX = x;
+            morph = k < .15 ? 1 - k / .15 : k > .85 ? (k - .85) / .15 : 0;
+            if (k > .15 && k < .85 && Math.random() < dt * 30)
+                puff(heroX - 80, H - 34, rnd(8, 16), '#e9e2f5');
+            if (k >= 1) {
+                drive = null;
+                morph = 1;
+                heroX = W / 2;
+                sfx.morph();
+            }
+        }
         heroIn = Math.min(1, heroIn + dt * 1.6);
-        if (morph > 0 && morph < 1)
+        if (!drive && morph > 0 && morph < 1)
             morph = Math.min(1, morph + dt * 1.3);
         hop = Math.max(0, hop - dt * 1.7);
         recoil = Math.max(0, recoil - dt * 7);
@@ -2112,19 +2744,67 @@ var __values = (this && this.__values) || function(o) {
         hurt = Math.max(0, hurt - dt);
         if (cracks && (cracks.t += dt) > 1.6)
             cracks = null;
-        if (mic.on)
-            nextRocket += dt;
+        act = Math.max(0, act - dt * 1.7);
+        healT = Math.max(0, healT - dt * 1.1);
+        if (flame && (flame.t += dt) > .55)
+            flame = null;
+        if (picking && picking.i >= 0 && !picking.t2)
+            picking.t2 = clock;
+        {
+            var d = damage();
+            if (run && !picking && d && hero === 'gearo' && Math.random() < dt * (3 + d * 4))
+                puff(heroX + rnd(-24, 24), H - 150, rnd(9, 13) + d * 2.5, d > 2 ? '#3a3355' : '#8d86a0');
+        }
+        try {
+            for (var smoke_2 = __values(smoke), smoke_2_1 = smoke_2.next(); !smoke_2_1.done; smoke_2_1 = smoke_2.next()) {
+                var p = smoke_2_1.value;
+                p.t += dt;
+                p.x += p.vx * dt;
+                p.y -= 75 * dt;
+            }
+        }
+        catch (e_22_1) { e_22 = { error: e_22_1 }; }
+        finally {
+            try {
+                if (smoke_2_1 && !smoke_2_1.done && (_a = smoke_2.return)) _a.call(smoke_2);
+            }
+            finally { if (e_22) throw e_22.error; }
+        }
+        smoke = smoke.filter(function (p) { return p.t < 1.3; });
+        try {
+            for (var wrecks_2 = __values(wrecks), wrecks_2_1 = wrecks_2.next(); !wrecks_2_1.done; wrecks_2_1 = wrecks_2.next()) {
+                var w_2 = wrecks_2_1.value;
+                w_2.t += dt;
+                w_2.x += w_2.vx * dt;
+                w_2.y += w_2.vy * dt;
+                w_2.vy += 1100 * dt;
+                w_2.a += w_2.va * dt;
+                if (w_2.y > H - 60 && w_2.vy > 0) {
+                    w_2.dead = true;
+                    burst(w_2.x, H - 60, w_2.c, 16, .8);
+                    sfx.pop();
+                }
+            }
+        }
+        catch (e_23_1) { e_23 = { error: e_23_1 }; }
+        finally {
+            try {
+                if (wrecks_2_1 && !wrecks_2_1.done && (_b = wrecks_2.return)) _b.call(wrecks_2);
+            }
+            finally { if (e_23) throw e_23.error; }
+        }
+        wrecks = wrecks.filter(function (w) { return !w.dead; });
         if (clock > nextRocket && (drones.length || boss)) {
             var d = drones.length ? drones[Math.random() * drones.length | 0] : null;
             if (d && !d.charge)
                 d.charge = .7;
             else if (!d)
                 launch(boss.x + (Math.random() < .5 ? -195 : 195), boss.y + 90);
-            nextRocket = clock + (boss ? ROCKET.bossEvery : ROCKET.every) / SPEED[cfg.speed];
+            nextRocket = clock + (boss ? ROCKET.bossEvery : ROCKET.every * (1 - .08 * Math.min(run.at, 4))) / SPEED[cfg.speed];
         }
         try {
-            for (var drones_4 = __values(drones), drones_4_1 = drones_4.next(); !drones_4_1.done; drones_4_1 = drones_4.next()) {
-                var d = drones_4_1.value;
+            for (var drones_3 = __values(drones), drones_3_1 = drones_3.next(); !drones_3_1.done; drones_3_1 = drones_3.next()) {
+                var d = drones_3_1.value;
                 if (d.charge > 0 && (d.charge -= dt) <= 0) {
                     d.charge = 0;
                     if (target)
@@ -2132,18 +2812,16 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_17_1) { e_17 = { error: e_17_1 }; }
+        catch (e_24_1) { e_24 = { error: e_24_1 }; }
         finally {
             try {
-                if (drones_4_1 && !drones_4_1.done && (_a = drones_4.return)) _a.call(drones_4);
+                if (drones_3_1 && !drones_3_1.done && (_c = drones_3.return)) _c.call(drones_3);
             }
-            finally { if (e_17) throw e_17.error; }
+            finally { if (e_24) throw e_24.error; }
         }
         try {
             for (var rockets_2 = __values(rockets), rockets_2_1 = rockets_2.next(); !rockets_2_1.done; rockets_2_1 = rockets_2.next()) {
                 var r = rockets_2_1.value;
-                if (mic.on)
-                    continue;
                 r.t += dt;
                 var k = Math.min(1, r.t / r.d), hx = heroX, hy = H - 110, x = lerp(r.x0, hx, k) + Math.sin(k * Math.PI) * r.bend, y = lerp(r.y0, hy, k);
                 if (r.t > dt)
@@ -2156,17 +2834,17 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_18_1) { e_18 = { error: e_18_1 }; }
+        catch (e_25_1) { e_25 = { error: e_25_1 }; }
         finally {
             try {
-                if (rockets_2_1 && !rockets_2_1.done && (_b = rockets_2.return)) _b.call(rockets_2);
+                if (rockets_2_1 && !rockets_2_1.done && (_d = rockets_2.return)) _d.call(rockets_2);
             }
-            finally { if (e_18) throw e_18.error; }
+            finally { if (e_25) throw e_25.error; }
         }
         rockets = rockets.filter(function (r) { return !r.dead; });
         try {
-            for (var drones_5 = __values(drones), drones_5_1 = drones_5.next(); !drones_5_1.done; drones_5_1 = drones_5.next()) {
-                var d = drones_5_1.value;
+            for (var drones_4 = __values(drones), drones_4_1 = drones_4.next(); !drones_4_1.done; drones_4_1 = drones_4.next()) {
+                var d = drones_4_1.value;
                 if (d.caught)
                     continue;
                 if (d.leave) {
@@ -2174,18 +2852,18 @@ var __values = (this && this.__values) || function(o) {
                     d.y -= d.vy * dt;
                     continue;
                 }
-                var _h = __read(dronePos(d), 2), x = _h[0], y = _h[1], k = 1 - Math.exp(-dt * (clock - d.born < 1 ? 6 : 9));
+                var _k = __read(dronePos(d), 2), x = _k[0], y = _k[1], k = 1 - Math.exp(-dt * (clock - d.born < 1 ? 6 : 9));
                 d.x = lerp(d.x, x, k);
                 d.y = lerp(d.y, y, k);
                 d.shield = Math.max(0, d.shield - dt * .8);
             }
         }
-        catch (e_19_1) { e_19 = { error: e_19_1 }; }
+        catch (e_26_1) { e_26 = { error: e_26_1 }; }
         finally {
             try {
-                if (drones_5_1 && !drones_5_1.done && (_c = drones_5.return)) _c.call(drones_5);
+                if (drones_4_1 && !drones_4_1.done && (_e = drones_4.return)) _e.call(drones_4);
             }
-            finally { if (e_19) throw e_19.error; }
+            finally { if (e_26) throw e_26.error; }
         }
         try {
             for (var shots_2 = __values(shots), shots_2_1 = shots_2.next(); !shots_2_1.done; shots_2_1 = shots_2.next()) {
@@ -2201,12 +2879,12 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_20_1) { e_20 = { error: e_20_1 }; }
+        catch (e_27_1) { e_27 = { error: e_27_1 }; }
         finally {
             try {
-                if (shots_2_1 && !shots_2_1.done && (_d = shots_2.return)) _d.call(shots_2);
+                if (shots_2_1 && !shots_2_1.done && (_f = shots_2.return)) _f.call(shots_2);
             }
-            finally { if (e_20) throw e_20.error; }
+            finally { if (e_27) throw e_27.error; }
         }
         shots = shots.filter(function (s) { return !s.dead; });
         try {
@@ -2218,12 +2896,12 @@ var __values = (this && this.__values) || function(o) {
                 b.vy += 620 * dt;
             }
         }
-        catch (e_21_1) { e_21 = { error: e_21_1 }; }
+        catch (e_28_1) { e_28 = { error: e_28_1 }; }
         finally {
             try {
-                if (bits_2_1 && !bits_2_1.done && (_e = bits_2.return)) _e.call(bits_2);
+                if (bits_2_1 && !bits_2_1.done && (_g = bits_2.return)) _g.call(bits_2);
             }
-            finally { if (e_21) throw e_21.error; }
+            finally { if (e_28) throw e_28.error; }
         }
         bits = bits.filter(function (b) { return b.t < b.life; });
         try {
@@ -2242,12 +2920,12 @@ var __values = (this && this.__values) || function(o) {
                 }
             }
         }
-        catch (e_22_1) { e_22 = { error: e_22_1 }; }
+        catch (e_29_1) { e_29 = { error: e_29_1 }; }
         finally {
             try {
-                if (rocks_4_1 && !rocks_4_1.done && (_f = rocks_4.return)) _f.call(rocks_4);
+                if (rocks_4_1 && !rocks_4_1.done && (_h = rocks_4.return)) _h.call(rocks_4);
             }
-            finally { if (e_22) throw e_22.error; }
+            finally { if (e_29) throw e_29.error; }
         }
         rocks = rocks.filter(function (r) { return !r.dead && r.y < H + 90; });
         if (boss) {
@@ -2270,12 +2948,12 @@ var __values = (this && this.__values) || function(o) {
                     waits.push(x);
             }
         }
-        catch (e_23_1) { e_23 = { error: e_23_1 }; }
+        catch (e_30_1) { e_30 = { error: e_30_1 }; }
         finally {
             try {
-                if (w_1_1 && !w_1_1.done && (_g = w_1.return)) _g.call(w_1);
+                if (w_1_1 && !w_1_1.done && (_j = w_1.return)) _j.call(w_1);
             }
-            finally { if (e_23) throw e_23.error; }
+            finally { if (e_30) throw e_30.error; }
         }
         drawCue();
         if (run && run.lives <= 0 && !run.over)
@@ -2305,19 +2983,19 @@ var __values = (this && this.__values) || function(o) {
     }
     /* ===================== SCREENS AND INPUT ===================== */
     var show = function (id) {
-        var e_24, _a;
+        var e_31, _a;
         try {
             for (var _b = __values(['menu', 'soon', 'paused', 'end', 'lost', 'check']), _c = _b.next(); !_c.done; _c = _b.next()) {
                 var s = _c.value;
                 $(s).classList.toggle('on', s === id);
             }
         }
-        catch (e_24_1) { e_24 = { error: e_24_1 }; }
+        catch (e_31_1) { e_31 = { error: e_31_1 }; }
         finally {
             try {
                 if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
             }
-            finally { if (e_24) throw e_24.error; }
+            finally { if (e_31) throw e_31.error; }
         }
         $('hud').classList.toggle('on', !id);
     };
@@ -2491,7 +3169,7 @@ var __values = (this && this.__values) || function(o) {
         cv.addEventListener('pointerdown', function (e) { e.preventDefault(); tapAt(e); });
     else {
         cv.addEventListener('touchstart', function (e) {
-            var e_25, _a;
+            var e_32, _a;
             e.preventDefault();
             try {
                 for (var _b = __values(e.changedTouches), _c = _b.next(); !_c.done; _c = _b.next()) {
@@ -2499,12 +3177,12 @@ var __values = (this && this.__values) || function(o) {
                     tapAt(t);
                 }
             }
-            catch (e_25_1) { e_25 = { error: e_25_1 }; }
+            catch (e_32_1) { e_32 = { error: e_32_1 }; }
             finally {
                 try {
                     if (_c && !_c.done && (_a = _b.return)) _a.call(_b);
                 }
-                finally { if (e_25) throw e_25.error; }
+                finally { if (e_32) throw e_32.error; }
             }
         }, { passive: false });
         cv.addEventListener('mousedown', tapAt);
@@ -2529,7 +3207,7 @@ var __values = (this && this.__values) || function(o) {
     document.addEventListener('visibilitychange', function () { if (document.hidden)
         pause(true); });
     // used by the automatic play-test only
-    window.__game = { tick: tick, draw: draw, get s() { return { run: run, drones: drones, rockets: rockets, cracks: cracks, cueHTML: $('cue').innerHTML, cueOn: $('cue').style.display, rocks: rocks, boss: boss, target: target, clock: clock, W: W, H: H, plate: plate, waits: waits, paused: paused }; } };
+    window.__game = { tick: tick, draw: draw, get s() { return { picking: picking, hero: hero, mic: mic, damage: damage(), drive: drive, morph: morph, wrecks: wrecks, run: run, drones: drones, rockets: rockets, cracks: cracks, cueHTML: $('cue').innerHTML, cueOn: $('cue').style.display, rocks: rocks, boss: boss, target: target, clock: clock, W: W, H: H, plate: plate, waits: waits, paused: paused }; } };
     drawSettings();
     setTimeout(checkVoice, 1500);
     window.__started = true;

@@ -2,12 +2,12 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>Word Blasters</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Word Blasters">
 <meta name="claude:search" content="An arcade shooting game that practises early phonics reading. A voice says a word and the child blasts the flying robot that carries it, then reads words aloud to beat the boss. Bright cartoon shapes, five hero characters, waves, movement breaks and a report for the grown-up.">
 <!--
-WORD BLASTERS, prototype v0.4
+WORD BLASTERS, prototype v0.4.1
 Word lettering: "Phonic Dots Underline", copyright 2017 Jay Dermody, Apache License 2.0
 (https://github.com/alpharigel/phonics-font), derived from Open Sans, Apache License 2.0.
 Changed here: cut down to basic letters and packed inside this file.
@@ -22,7 +22,7 @@ Spelling codes for the font:
 @font-face{font-family:Phonic;src:url(data:font/woff2;base64,__FONT__) format("woff2"),url(data:font/woff;base64,__WOFF__) format("woff")}
 :root{--ink:#1c1433;--paper:#fffdf6;--hot:#ff4d3d;--sun:#ffd23f;--sky:#19b5c9}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#19b5c9;color:var(--ink);
+html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:#19b5c9;color:var(--ink);
  font:800 18px/1.35 "Arial Rounded MT Bold","SF Pro Rounded",Nunito,"Trebuchet MS",system-ui,sans-serif;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none;cursor:crosshair;display:block}
@@ -87,7 +87,7 @@ td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
 
 <div class="screen on" id="menu"><div>
   <h1>Word Blasters</h1>
-  <p class="lead">Listen. Find it. Blast it!</p> <small style="color:#fff">v0.4</small>
+  <p class="lead">Listen. Find it. Blast it!</p> <small style="color:#fff">v0.4.1</small>
   <div class="levels" id="levels"></div>
   <div class="card set" id="settings"></div>
 </div></div>
@@ -121,7 +121,7 @@ td:first-child{font:34px/1.6 Phonic;white-space:nowrap}
 <script>
 // written for any browser: if the game cannot start, say why on the screen
 function oops(m){var d=document.getElementById('oops'),v=/OS (\d+[_\d]*)/.exec(navigator.userAgent);if(!d||d.style.display==='block')return;d.style.display='block';
- d.textContent='The game could not start. Please send this line: v0.4 | '+(v?'iOS '+v[1].replace(/_/g,'.'):navigator.userAgent)+' | '+m}
+ d.textContent='The game could not start. Please send this line: v0.4.1 | '+(v?'iOS '+v[1].replace(/_/g,'.'):navigator.userAgent)+' | '+m}
 window.onerror=function(m,u,l,c){if(!window.__started)oops(m+' | '+l+':'+c)};
 setTimeout(function(){if(!window.__started)oops('no start')},6000);
 </script>
@@ -193,8 +193,10 @@ const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d'),INK='#1c14
 const rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// the full page size. innerWidth is not safe here: on an iPad it changes when the page is zoomed
+const vw=()=>document.documentElement.clientWidth||innerWidth,vh=()=>document.documentElement.clientHeight||innerHeight;
 let W=960,H=640,S=1,quality=1,slow=0;            // quality drops by itself on a slow device
-function size(){const d=Math.min(devicePixelRatio||1,2)*quality,w=innerWidth,h=innerHeight;cv.width=w*d;cv.height=h*d;
+function size(){const d=Math.min(devicePixelRatio||1,2)*quality,w=vw(),h=vh();cv.width=w*d;cv.height=h*d;
  S=Math.min(w/960,h/640);W=w/S;H=h/S;S*=d}
 addEventListener('resize',size);size();
 
@@ -588,7 +590,7 @@ function draw(){
  // heroes
  const hopY=hop>0?-Math.sin((1-hop)*Math.PI)*70:0,dm=damage();
  for(const w of wrecks){g.save();g.translate(w.x,w.y);g.rotate(w.a);w.draw();g.restore()}
- if(picking){g.save();g.translate(0,20-Math.max(110,96*H/innerHeight));const gap=W/5,k=Math.min(1.25,gap/150);NAMES.forEach((n,i)=>{const on=picking.i===i,x=gap*(i+.5),up=on?90*Math.sin(Math.min(1,(clock-picking.t2||0)*2)*Math.PI):Math.abs(Math.sin(clock*3+i*.7))*8;
+ if(picking){g.save();g.translate(0,20-Math.max(110,96*H/vh()));const gap=W/5,k=Math.min(1.25,gap/150);NAMES.forEach((n,i)=>{const on=picking.i===i,x=gap*(i+.5),up=on?90*Math.sin(Math.min(1,(clock-picking.t2||0)*2)*Math.PI):Math.abs(Math.sin(clock*3+i*.7))*8;
    if(picking.i>=0&&!on)g.globalAlpha=.35;R(x-gap*.44,H-296,gap*.88,276,22,on?'#ffd23f':'rgba(255,255,255,.82)');g.save();g.translate(x-(n==='mudge'?0:14),H-44-up);g.scale(k,k);heroArt(n,n==='gearo'?clamp(Math.sin(clock*1.6)*2+1,0,1):1);
    if(n==='mudge')pooArt(48,-22,.9);else if(n!=='gearo'||Math.sin(clock*1.6)*2+1>=1){g.translate(48,-84);g.rotate(-1);g.scale(.72,.72);weaponArt(n)}g.restore();g.globalAlpha=1});g.restore()}
  else if(squad||!run){const list=boss?NAMES.filter(n=>n!==hero):NAMES,gap=Math.min(W/5.6,170);list.forEach((n,i)=>{const x=boss?W/2+[-2.4,-1.4,1.7,2.7][i]*gap:W/2+(i-2)*gap;g.save();g.translate(x,H-30+(party||!run?-Math.abs(Math.sin(clock*(party?5:2)+i*.7))*(party?50:10):0));const k=boss?.62:.95;g.scale(k,k);heroArt(n,n==='gearo'&&!boss?clamp(Math.sin(clock*.8)*2+.6,0,1):1);g.restore()})}
@@ -666,11 +668,19 @@ document.querySelector('[data-close]').onclick=()=>show('menu');$('done').onclic
 $('pause').onclick=()=>pause(true);$('resume').onclick=()=>pause(false);$('quit').onclick=stop;
 $('again').onclick=()=>{if(run&&run.onAgain)run.onAgain();else if(boss&&boss.word&&!boss.open)say('Read it!');else prompt()};
 $('read').onclick=()=>run&&run.onRead&&run.onRead();$('help').onclick=()=>run&&run.onHelp&&run.onHelp();
-const PE='PointerEvent'in window,tapAt=e=>{if(!run||paused)return;const x=e.clientX*W/innerWidth,y=e.clientY*H/innerHeight;aim={x,y};if(onTap)onTap(x,y)};
+const PE='PointerEvent'in window,tapAt=e=>{if(!run||paused)return;const x=e.clientX*W/vw(),y=e.clientY*H/vh();aim={x,y};if(onTap)onTap(x,y)};
 if(PE)cv.addEventListener('pointerdown',e=>{e.preventDefault();tapAt(e)});
 else{cv.addEventListener('touchstart',e=>{e.preventDefault();for(const t of e.changedTouches)tapAt(t)},{passive:false});cv.addEventListener('mousedown',tapAt)}
-cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});document.addEventListener('gesturestart',e=>e.preventDefault());
-cv.addEventListener('pointermove',e=>{aim={x:e.clientX*W/innerWidth,y:e.clientY*H/innerHeight}});
+cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+/* stop the iPad zooming the page: pinch, and fast double taps */
+for(const n of['gesturestart','gesturechange','gestureend'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+{let last=0;document.addEventListener('touchend',e=>{const n=Date.now(),t=e.target;if(n-last<400&&!(t.closest&&t.closest('button')))e.preventDefault();last=n},{passive:false})}
+document.addEventListener('dblclick',e=>e.preventDefault());
+// if it is zoomed anyway, asking for the page scale again puts it back
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.scale>1.02){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content='width=device-width,initial-scale=1.0001';setTimeout(()=>{m.content=c;scrollTo(0,0);size()},60)}});
+
+cv.addEventListener('pointermove',e=>{aim={x:e.clientX*W/vw(),y:e.clientY*H/vh()}});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!run||e.repeat)return;if(e.key==='Escape')pause(!paused);else if(paused||e.target.closest&&e.target.closest('button'))return;else if(e.key===' '){e.preventDefault();$('again').click()}else if(e.key==='Enter')$(run.check==='mic'?'mic':'read').click();else if(e.key==='h')$('help').click()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
